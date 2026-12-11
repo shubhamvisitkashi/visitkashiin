@@ -373,12 +373,19 @@ class TourBookingController extends Controller
             'trip_summary'    => 'nullable|string',
             'itinerary'       => 'nullable|string',
             'internal_notes'  => 'nullable|string',
+            // Shown only on the guest confirmation
+            'conf_title'      => 'nullable|string|max:120',
+            'conf_included'   => 'nullable|string|max:500',
+            'boat_seating'    => 'nullable|string|max:100',
+            'boat_ghat'       => 'nullable|string|max:150',
+            'boat_coverage'   => 'nullable|string|max:150',
             // Expenses
             'hotels'             => 'nullable|array',
             'hotels.*.city'      => 'nullable|string|max:100',
             'hotels.*.name'      => 'nullable|string|max:255',
             'hotels.*.room_type' => 'nullable|string|max:100',
             'hotels.*.flat_name' => 'nullable|string|max:255',
+            'hotels.*.rooms'     => 'nullable|string|max:150',
             'hotels.*.checkin'   => 'nullable|date',
             'hotels.*.checkout'  => 'nullable|date',
             'hotels.*.b2b'       => 'nullable|numeric|min:0',
@@ -403,7 +410,7 @@ class TourBookingController extends Controller
         if (!$used($cab, ['b2b', 'cab_route', 'cab_from', 'cab_to', 'driver_name', 'pickup_time'])) {
             $cab = array_map(fn () => null, $cab); $cab['b2b'] = 0;
         }
-        if (!$used($boat, ['b2b', 'boat_date', 'boat_time'])) {
+        if (!$used($boat, ['b2b', 'boat_date', 'boat_time', 'boat_ghat', 'boat_seating', 'boat_coverage'])) {
             $boat = array_map(fn () => null, $boat); $boat['b2b'] = 0;
         }
         if (!$used($guide, ['b2b', 'guide_name', 'guide_from', 'guide_to'])) {
@@ -487,6 +494,9 @@ class TourBookingController extends Controller
                     $flat = array_key_exists('flat_name', $h)
                         ? ($h['flat_name'] ?? '')
                         : (collect($existingHotels)->firstWhere('name', $h['name'] ?? null)['flat_name'] ?? '');
+                    $rooms = array_key_exists('rooms', $h)
+                        ? trim((string) ($h['rooms'] ?? ''))
+                        : (collect($existingHotels)->firstWhere('name', $h['name'] ?? null)['rooms'] ?? '');
                     $b2b = (float) ($h['b2b'] ?? 0);
                     $hotelB2b += $b2b;
                     $hotelRows[] = [
@@ -494,6 +504,7 @@ class TourBookingController extends Controller
                         'name'      => $h['name']      ?? '',
                         'room_type' => $h['room_type'] ?? '',
                         'flat_name' => $flat,
+                        'rooms'     => $rooms,
                         'checkin'   => $h['checkin']   ?? '',
                         'checkout'  => $h['checkout']  ?? '',
                         'nights'    => $nights,
@@ -524,6 +535,9 @@ class TourBookingController extends Controller
                 'boat_ride' => $in('boat_ride', $exB['boat_ride'] ?? null),
                 'boat_date' => $in('boat_date', $exB['boat_date'] ?? null),
                 'boat_time' => $in('boat_time', $exB['boat_time'] ?? null),
+                'boat_seating'  => $in('boat_seating',  $exB['boat_seating']  ?? null),
+                'boat_ghat'     => $in('boat_ghat',     $exB['boat_ghat']     ?? null),
+                'boat_coverage' => $in('boat_coverage', $exB['boat_coverage'] ?? null),
                 'b2b'       => (float) $in('exp_boat', $exB['b2b'] ?? 0),
             ];
             $guide = [
@@ -558,6 +572,8 @@ class TourBookingController extends Controller
                 'boat'         => $boat,
                 'guide'        => $guide,
                 'inclusions'   => $in('inclusions', $existing['inclusions'] ?? ''),
+                'conf_title'   => $in('conf_title', $existing['conf_title'] ?? null),
+                'conf_included'=> $in('conf_included', $existing['conf_included'] ?? null),
                 'internal'     => $in('internal_notes', $existing['internal'] ?? null),
                 'b2b_total'    => $totalExpense,
                 'profit'       => $net - $totalExpense,
@@ -776,6 +792,7 @@ class TourBookingController extends Controller
                     'name'      => $h['name']      ?? '',
                     'room_type' => $h['room_type'] ?? '',
                     'flat_name' => $h['flat_name'] ?? '',
+                    'rooms'     => trim((string) ($h['rooms'] ?? '')),
                     'checkin'   => $h['checkin']   ?? '',
                     'checkout'  => $h['checkout']  ?? '',
                     'nights'    => $nights,
@@ -793,7 +810,7 @@ class TourBookingController extends Controller
 
             [$cab, $boat, $guide] = $this->dropUnusedServices(
                 ['cab_type' => $request->cab_type, 'cab_route' => $request->cab_route, 'cab_from' => $request->cab_from, 'cab_to' => $request->cab_to, 'driver_name' => $request->driver_name, 'pickup_time' => $request->cab_pickup_time, 'b2b' => (float)($request->exp_cab ?? 0)],
-                ['boat_type' => $request->boat_type, 'boat_ride' => $request->boat_ride, 'boat_date' => $request->boat_date, 'boat_time' => $request->boat_time, 'b2b' => (float)($request->exp_boat ?? 0)],
+                ['boat_type' => $request->boat_type, 'boat_ride' => $request->boat_ride, 'boat_date' => $request->boat_date, 'boat_time' => $request->boat_time, 'boat_seating' => $request->boat_seating, 'boat_ghat' => $request->boat_ghat, 'boat_coverage' => $request->boat_coverage, 'b2b' => (float)($request->exp_boat ?? 0)],
                 ['guide_name' => $request->guide_name, 'guide_from' => $request->guide_from, 'guide_to' => $request->guide_to, 'guide_lang' => $request->guide_lang, 'b2b' => (float)($request->exp_guide ?? 0)]
             );
 
@@ -805,6 +822,8 @@ class TourBookingController extends Controller
                 'boat'  => $boat,
                 'guide' => $guide,
                 'inclusions'    => $inclusions,
+                'conf_title'    => $request->conf_title,
+                'conf_included' => $request->conf_included,
                 'internal'      => $request->internal_notes,
                 'b2b_total'     => $totalExpense,
                 'profit'        => $net - $totalExpense,

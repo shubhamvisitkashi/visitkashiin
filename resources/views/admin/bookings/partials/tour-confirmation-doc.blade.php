@@ -127,6 +127,7 @@
           'Check-in'   => $h['checkin'],
           'Check-out'  => $h['checkout'],
           'Total Stay' => $h['nights'],
+          'Rooms'      => $h['rooms'] ?: null,
           'City'       => count($doc['hotels']) > 1 ? null : ($h['city'] ?: null),
       ])])
     @endforeach

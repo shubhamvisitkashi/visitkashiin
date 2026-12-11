@@ -332,6 +332,17 @@
           <input type="text" name="drop_point" class="tb-input" placeholder="e.g. Railway Station"
                  value="{{ old('drop_point', $serviceData['drop_point'] ?? '') }}">
         </div>
+        <div class="col-md-6">
+          <label class="tb-label">Confirmation Title <span style="font-weight:400;color:var(--t-muted);">(optional)</span></label>
+          <input type="text" name="conf_title" class="tb-input" maxlength="120" value="{{ old('conf_title', $serviceData['conf_title'] ?? '') }}"
+                 placeholder="e.g. Varanasi &amp; Ayodhya Tour Package">
+          <div style="font-size:.7rem;color:var(--t-muted);margin-top:3px;">Heading of the confirmation PDF. Leave empty to use the cities in the itinerary.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="tb-label">Also Included <span style="font-weight:400;color:var(--t-muted);">(optional, shown on confirmation)</span></label>
+          <input type="text" name="conf_included" class="tb-input" maxlength="500" value="{{ old('conf_included', $serviceData['conf_included'] ?? '') }}"
+                 placeholder="e.g. Toll Tax, Parking Charges, Driver Charges">
+        </div>
         <div class="col-12">
           <label class="tb-label">Inclusions</label>
           @php
@@ -387,7 +398,7 @@
   $svcOn = [
       'hotel' => !empty($sd['hotels']) || !empty($h['hotel_name']) || ($h['b2b'] ?? 0) > 0,
       'cab'   => $filled($c, ['b2b','cab_route','cab_from','cab_to','driver_name','pickup_time']),
-      'boat'  => $filled($bt, ['b2b','boat_date','boat_time']),
+      'boat'  => $filled($bt, ['b2b','boat_date','boat_time','boat_ghat','boat_seating','boat_coverage']),
       'guide' => $filled($g, ['b2b','guide_name','guide_from','guide_to']),
   ];
   foreach ($svcOn as $k => $on) $svcOn[$k] = (bool) old('svc_' . $k, $on);
@@ -503,6 +514,15 @@
                 <input type="number" name="exp_boat" id="tb-exp-boat" class="tb-input tb-input-rs" min="0" oninput="tbCalcExpense()"
                        value="{{ old('exp_boat') ?: $expenses['boat'] }}" style="border-color:#FDE68A !important;background:#FFFBEB !important;">
               </div>
+            </div>
+            <div class="col-md-3"><label class="tb-label">Seating</label>
+              <input type="text" name="boat_seating" class="tb-input" maxlength="100" value="{{ $sdVal($bt,'boat_seating') }}" placeholder="e.g. 02 Chairs">
+            </div>
+            <div class="col-md-4"><label class="tb-label">Pickup &amp; Drop Ghat</label>
+              <input type="text" name="boat_ghat" class="tb-input" maxlength="150" value="{{ $sdVal($bt,'boat_ghat') }}" placeholder="e.g. Shivala Ghat">
+            </div>
+            <div class="col-md-5"><label class="tb-label">Coverage</label>
+              <input type="text" name="boat_coverage" class="tb-input" maxlength="150" value="{{ $sdVal($bt,'boat_coverage') }}" placeholder="e.g. All 84 Ghats of Varanasi">
             </div>
           </div>
         </div>
@@ -1183,6 +1203,10 @@ function tbAddHotelRow(prefill){
       <label class="tb-label">Flat Type / Name</label>
       <input type="text" name="hotels[${idx}][flat_name]" id="hotel-flat-${idx}" class="tb-input" placeholder="e.g. 2 BHK Flat, 3 BHK Flat, Studio Flat">
     </div>
+    <div style="margin-bottom:8px;">
+      <label class="tb-label">Rooms / Floor <span style="font-weight:400;color:var(--t-muted);">(optional, shown on confirmation)</span></label>
+      <input type="text" name="hotels[${idx}][rooms]" id="hotel-rooms-${idx}" class="tb-input" maxlength="150" placeholder="e.g. 01 Triple Bed Room – First Floor">
+    </div>
     <div style="display:grid;grid-template-columns:1fr 1fr 70px 1fr;gap:8px;align-items:end;">
       <div><label class="tb-label">Check-in</label>
         <input type="date" name="hotels[${idx}][checkin]" id="hotel-ci-${idx}" class="tb-input" oninput="tbCalcRowNights(${idx})"></div>
@@ -1227,6 +1251,8 @@ function tbAddHotelRow(prefill){
     if(rtEl&&prefill.room_type)rtEl.value=prefill.room_type;
     var flEl=document.getElementById('hotel-flat-'+idx);
     if(flEl&&prefill.flat_name)flEl.value=prefill.flat_name;
+    var rmEl=document.getElementById('hotel-rooms-'+idx);
+    if(rmEl&&prefill.rooms)rmEl.value=prefill.rooms;
     tbToggleFlatName(idx);
     var ciEl=document.getElementById('hotel-ci-'+idx);
     if(ciEl&&prefill.checkin)ciEl.value=prefill.checkin;

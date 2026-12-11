@@ -49,7 +49,10 @@ class TourConfirmation
             ? ($end && !$end->isSameDay($start) ? $start->format('d M Y') . ' – ' . $end->format('d M Y') : $start->format('d M Y'))
             : null;
 
-        $title = $itin['title'] ?: self::titleFromCities($hotels, strip_tags((string) ($lead?->plan_detail ?? '')));
+        $title = trim((string) ($json['conf_title'] ?? ''))
+            ?: $itin['title']
+            ?: self::titleFromLine((string) ($json['package_name'] ?? ''))
+            ?: self::titleFromCities($hotels, strip_tags(str_replace('<', ' <', (string) ($lead?->plan_detail ?? ''))));
 
         // Money: total_amount is stored net of discount.
         $paid = (float) ($booking->paid_amount ?? $booking->payments_sum_amount ?? 0);
@@ -83,7 +86,7 @@ class TourConfirmation
                 'name'   => $lead?->guest_name ?: '—',
                 'phone'  => self::phone($lead?->contact),
                 'email'  => $lead?->email,
-                'guests' => self::guests($lead),
+                'guests' => self::guests($lead, $json),
                 'dates'  => $dateRangeShort,
             ],
             'hotels'     => $hotels,
@@ -92,7 +95,7 @@ class TourConfirmation
             'guide'      => $guide,
             'itinerary'  => $itin,
             'plan_html'  => $itin['days'] ? null : self::stripEmoji(safe_html((string) ($lead?->plan_detail ?? ''))),
-            'inclusions' => $inclusions,
+            'inclusions' => array_values(array_filter(array_merge($inclusions, [trim((string) ($json['conf_included'] ?? ''))]))),
             'money'      => [
                 'gross' => $net + $disc,
                 'disc'  => $disc,
@@ -171,8 +174,10 @@ class TourConfirmation
         foreach ($pre as $ln) {
             if ($ln === '---') continue;
             if ($first) {
-                $first = false;
-                if ($t = self::titleFromLine($ln)) { $out['title'] = $t; continue; }
+                if ($t = self::titleFromLine($ln)) { $out['title'] = $t; $first = false; continue; }
+                // A bare "TOUR ITINERARY" heading: the real title is usually the next line.
+                $first = (bool) preg_match('/^(tour|travel)?\s*(itinerary|plan|programme|schedule)$/iu', $ln);
+                if ($first) continue;
             }
             if (preg_match('/^(suggested\s+)?(tour\s+)?(plan|itinerary|programme|schedule)$/iu', $ln)) continue;
             if (self::isDuplicateFact($ln)) continue;
@@ -286,8 +291,10 @@ class TourConfirmation
 
     private static function titleFromLine(string $ln): ?string
     {
-        $dur = '\d+\s*(Nights?|Days?)\s*[\/,&]?\s*\d+\s*(Days?|Nights?)';
-        $ln  = trim(preg_replace('/^' . $dur . '\s*|\s*[–\-|(]*\s*' . $dur . '\s*\)?$/iu', '', $ln), " \t*:-–—|");
+        $dur = '\d+\s*(Nights?|Days?|N|D)\s*[\/,&]?\s*\d+\s*(Days?|Nights?|D|N)\b';
+        $ln  = trim(preg_replace('/\s*[–\-|(]*\s*' . $dur . '\s*\)?\s*/iu', ' ', $ln), " \t*:-–—|");
+        $ln  = trim(preg_replace('/\s+/u', ' ', $ln));
+        $ln  = trim(preg_replace('/^(plan|package|tour|trip)\s+(in|of|for|to)\s+/iu', '', $ln), " \t()");
         // Generic headings say nothing about the trip.
         if (preg_match('/\b(details|quotation|confirmation|booking|enquiry|invoice)\b/iu', $ln)
             || preg_match('/^(tour|travel)?\s*(itinerary|plan|package|programme|program|schedule)?$/iu', $ln)) {
@@ -343,11 +350,12 @@ class TourConfirmation
             $ci = self::date($h['checkin'] ?? $h['hotel_checkin'] ?? null);
             $co = self::date($h['checkout'] ?? $h['hotel_checkout'] ?? null);
             $nights = $h['nights'] ?? $h['hotel_nights'] ?? (($ci && $co) ? $ci->diffInDays($co) : null);
-            $room = trim(implode(' – ', array_filter([trim($h['room_type'] ?? ''), trim($h['flat_name'] ?? ''), trim($h['rooms'] ?? '')])));
+            $room = trim(implode(' – ', array_filter([trim($h['room_type'] ?? ''), trim($h['flat_name'] ?? '')])));
             $out[] = [
                 'name'         => $name,
                 'city'         => trim($h['city'] ?? ''),
                 'room'         => $room,
+                'rooms'        => trim((string) ($h['rooms'] ?? '')),
                 'checkin'      => $ci?->format('d F Y'),
                 'checkout'     => $co?->format('d F Y'),
                 'checkout_raw' => $co?->toDateString(),
@@ -402,9 +410,12 @@ class TourConfirmation
 
     /* ───────────────────────────── Small helpers ───────────────────────────── */
 
-    private static function guests($lead): ?string
+    private static function guests($lead, array $json = []): ?string
     {
         $sp = (string) ($lead?->short_plan ?? '');
+        if (!empty($json['adults'])) {
+            $sp = (int) $json['adults'] . ' Adults' . (!empty($json['children']) ? ', ' . (int) $json['children'] . ' Children' : '');
+        }
         $a = preg_match('/(\d+)\s*Adults?\b/iu', $sp, $m) ? (int) $m[1] : (preg_match('/Adults?\s*:\s*(\d+)/iu', $sp, $m) ? (int) $m[1] : null);
         $c = preg_match('/(\d+)\s*(Children|Child|Kids?)\b/iu', $sp, $m) ? (int) $m[1] : (preg_match('/(Children|Child|Kids?)\s*:\s*(\d+)/iu', $sp, $m) ? (int) $m[2] : null);
         $pad = fn ($n) => str_pad((string) $n, 2, '0', STR_PAD_LEFT);

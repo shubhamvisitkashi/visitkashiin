@@ -395,6 +395,17 @@
           <label class="tb-label">Drop Point</label>
           <input type="text" name="drop_point" class="tb-input" placeholder="e.g. Railway Station" value="{{ old('drop_point') }}">
         </div>
+        <div class="col-md-6">
+          <label class="tb-label">Confirmation Title <span style="font-weight:400;color:var(--t-muted);">(optional)</span></label>
+          <input type="text" name="conf_title" class="tb-input" maxlength="120" value="{{ old('conf_title') }}"
+                 placeholder="e.g. Varanasi &amp; Ayodhya Tour Package">
+          <div style="font-size:.7rem;color:var(--t-muted);margin-top:3px;">Heading of the confirmation PDF. Leave empty to use the cities in the itinerary.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="tb-label">Also Included <span style="font-weight:400;color:var(--t-muted);">(optional, shown on confirmation)</span></label>
+          <input type="text" name="conf_included" class="tb-input" maxlength="500" value="{{ old('conf_included') }}"
+                 placeholder="e.g. Toll Tax, Parking Charges, Driver Charges">
+        </div>
         <div class="col-12">
           <label class="tb-label">Inclusions</label>
           <input type="hidden" name="inclusions" id="tb-inclusions-hidden" value="{{ old('inclusions') }}">
@@ -557,6 +568,18 @@
                 <span class="tb-rupee">₹</span>
                 <input type="number" name="exp_boat" id="tb-exp-boat" class="tb-input tb-input-rs" min="0" value="{{ old('exp_boat', 0) }}" oninput="tbCalcExpense()" style="border-color:#FDE68A !important;background:#FFFBEB !important;">
               </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="tb-label">Seating</label>
+              <input type="text" name="boat_seating" class="tb-input" maxlength="100" value="{{ old('boat_seating') }}" placeholder="e.g. 02 Chairs">
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="tb-label">Pickup &amp; Drop Ghat</label>
+              <input type="text" name="boat_ghat" class="tb-input" maxlength="150" value="{{ old('boat_ghat') }}" placeholder="e.g. Shivala Ghat">
+            </div>
+            <div class="col-12 col-md-5">
+              <label class="tb-label">Coverage</label>
+              <input type="text" name="boat_coverage" class="tb-input" maxlength="150" value="{{ old('boat_coverage') }}" placeholder="e.g. All 84 Ghats of Varanasi">
             </div>
           </div>
         </div>
@@ -919,6 +942,10 @@ function tbAddHotelRow() {
     <div id="hotel-flat-wrap-${idx}" style="display:none;margin-bottom:8px;">
       <label class="tb-label">Flat Type / Name</label>
       <input type="text" name="hotels[${idx}][flat_name]" class="tb-input" placeholder="e.g. 2 BHK Flat, 3 BHK Flat, Studio Flat">
+    </div>
+    <div style="margin-bottom:8px;">
+      <label class="tb-label">Rooms / Floor <span style="font-weight:400;color:var(--t-muted);">(optional, shown on confirmation)</span></label>
+      <input type="text" name="hotels[${idx}][rooms]" id="hotel-rooms-${idx}" class="tb-input" maxlength="150" placeholder="e.g. 01 Triple Bed Room – First Floor">
     </div>
 
     {{-- Row 2: Check-in + Check-out + Nights + B2B Cost --}}
