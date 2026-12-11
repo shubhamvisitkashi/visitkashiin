@@ -169,33 +169,31 @@ class DashboardController extends Controller
         $recentBookings = $recentStay->concat($recentCab)->concat($recentBoat)
             ->sortByDesc('date')->take(8)->values();
 
-        // ── Upcoming check-ins next 7 days ────────────────────────
-        $upcomingCheckins = Booking::with('lead')
-            ->when(!$isAdmin, fn($q) => $q->where('created_by', $userId))
-            ->whereHas('lead', fn($q) => $q->whereBetween('booking_start_date', [$today, $today->copy()->addDays(7)]))
-            ->where('booking_status', '!=', 'cancelled')
-            ->orderBy('id')
-            ->limit(6)
-            ->get();
+        // ── Booking timeline: Today / Ongoing / Upcoming (next 7 days) ──
+        // Every active (non-cancelled) stay, package, cab and boat booking whose
+        // service window touches [today, today+7] is loaded once, then split:
+        //   Today    → service starts today (check-in / pickup / boat ride today)
+        //   Ongoing  → started before today and still running today
+        //   Upcoming → starts tomorrow … today+7 (max 7 days ahead)
+        $weekEnd = $today->copy()->addDays(7);
 
-        // ── Upcoming cab pickups ───────────────────────────────────
-        $upcomingCabs = (clone $cabQ)
-            ->whereBetween('pickup_date', [$today, $today->copy()->addDays(7)])
-            ->where('booking_status', '!=', 'cancelled')
-            ->orderBy('pickup_date')
-            ->limit(6)
-            ->get();
+        $fmt = fn($d) => $d ? Carbon::parse($d)->format('d M Y') : '—';
+        $timelineMeta = fn($start, $end) => [
+            'start_ymd' => $start ? Carbon::parse($start)->toDateString() : null,
+            'end_ymd'   => $end   ? Carbon::parse($end)->toDateString()   : null,
+            'day'       => $start ? Carbon::parse($start)->format('d') : '—',
+            'mon'       => $start ? Carbon::parse($start)->format('M') : '',
+        ];
 
-        // ── Today's bookings (running on today's date, not created today) ──
-        // Stay/Package: guest is currently checked in (lead.booking_start_date ≤ today ≤ lead.booking_end_date)
-        $todayStay = (clone $stayQ)->with(['lead', 'quotation', 'createdBy:id,name'])
+        // Stay / Package
+        $windowStay = (clone $stayQ)->with(['lead', 'quotation', 'createdBy:id,name'])
             ->whereHas('lead', fn($q) =>
-                $q->whereDate('booking_start_date', '<=', $today)
-                  ->whereDate('booking_end_date',   '>=', $today)
+                $q->whereDate('booking_start_date', '<=', $weekEnd)
+                  ->whereRaw('COALESCE(booking_end_date, booking_start_date) >= ?', [$today->toDateString()])
             )
             ->where('booking_status', '!=', 'cancelled')
             ->get()
-            ->map(function ($b) {
+            ->map(function ($b) use ($fmt, $timelineMeta) {
                 $isPackage = false;
                 if ($b->quotation && $b->quotation->notes) {
                     $decoded   = json_decode($b->quotation->notes, true);
@@ -209,26 +207,22 @@ class DashboardController extends Controller
                     'number'    => $b->booking_number,
                     'guest'     => $b->lead?->guest_name ?? '—',
                     'phone'     => $b->lead?->contact ?? '—',
-                    'date_from' => $b->lead?->booking_start_date ? \Carbon\Carbon::parse($b->lead->booking_start_date)->format('d M Y') : '—',
-                    'date_to'   => $b->lead?->booking_end_date   ? \Carbon\Carbon::parse($b->lead->booking_end_date)->format('d M Y')   : '—',
+                    'pax'       => (int) ($b->lead?->pax ?? 0),
+                    'date_from' => $fmt($b->lead?->booking_start_date),
+                    'date_to'   => $fmt($b->lead?->booking_end_date),
                     'amount'    => (int) $b->total_amount,
                     'paid'      => (int) $b->paid_amount,
                     'pending'   => (int) $b->pending_amount,
                     'status'    => $b->booking_status,
                     'added_by'  => $b->createdBy?->name ?? '—',
                     'url'       => route('bookings.show', $b->id),
-                ];
+                ] + $timelineMeta($b->lead?->booking_start_date, $b->lead?->booking_end_date);
             });
 
-        // Cab: pickup is today OR multi-day trip spans today (pickup_date ≤ today ≤ return_date)
-        $todayCab = (clone $cabQ)->with('createdBy:id,name')
-            ->where(function ($q) use ($today) {
-                $q->whereDate('pickup_date', $today)
-                  ->orWhere(function ($q2) use ($today) {
-                      $q2->whereDate('pickup_date', '<=', $today)
-                         ->whereDate('return_date',  '>=', $today);
-                  });
-            })
+        // Cab: one-way (pickup only) or multi-day (pickup → return)
+        $windowCab = (clone $cabQ)->with('createdBy:id,name')
+            ->whereDate('pickup_date', '<=', $weekEnd)
+            ->whereRaw('COALESCE(return_date, pickup_date) >= ?', [$today->toDateString()])
             ->where('booking_status', '!=', 'cancelled')
             ->get()
             ->map(fn($b) => [
@@ -239,23 +233,24 @@ class DashboardController extends Controller
                 'number'    => $b->booking_number,
                 'guest'     => $b->customer_name ?? '—',
                 'phone'     => $b->customer_phone ?? '—',
-                'date_from' => $b->pickup_date  ? \Carbon\Carbon::parse($b->pickup_date)->format('d M Y')  : '—',
-                'date_to'   => $b->return_date  ? \Carbon\Carbon::parse($b->return_date)->format('d M Y')  : '—',
+                'pax'       => 0,
+                'date_from' => $fmt($b->pickup_date),
+                'date_to'   => $fmt($b->return_date),
                 'amount'    => (int) $b->total_amount,
                 'paid'      => (int) ($b->total_amount - $b->pending_amount),
                 'pending'   => (int) $b->pending_amount,
                 'status'    => $b->booking_status,
                 'added_by'  => $b->createdBy?->name ?? '—',
                 'url'       => route('cab-bookings.show', $b->id),
-            ]);
+            ] + $timelineMeta($b->pickup_date, $b->return_date));
 
-        // Boat: single-day event — show rides scheduled for today
-        $todayBoat = (clone $boatQ)->with('createdBy:id,name')
+        // Boat: single-day ride
+        $windowBoat = (clone $boatQ)->with('createdBy:id,name')
             ->withSum('payments', 'amount')
-            ->whereDate('booking_date', $today)
+            ->whereBetween('booking_date', [$today->copy()->startOfDay(), $weekEnd->copy()->endOfDay()])
             ->where('booking_status', '!=', 'cancelled')
             ->get()
-            ->map(function ($b) {
+            ->map(function ($b) use ($fmt, $timelineMeta) {
                 $paid    = (float) ($b->payments_sum_amount ?? 0);
                 $pending = max((float) $b->final_amount - $paid, 0);
                 return [
@@ -266,7 +261,8 @@ class DashboardController extends Controller
                     'number'    => 'BT-' . str_pad($b->id, 4, '0', STR_PAD_LEFT),
                     'guest'     => $b->name ?? '—',
                     'phone'     => $b->phone ?? '—',
-                    'date_from' => $b->booking_date ? \Carbon\Carbon::parse($b->booking_date)->format('d M Y') : '—',
+                    'pax'       => 0,
+                    'date_from' => $fmt($b->booking_date),
                     'date_to'   => '—',
                     'amount'    => (int) $b->final_amount,
                     'paid'      => (int) $paid,
@@ -274,10 +270,19 @@ class DashboardController extends Controller
                     'status'    => $b->booking_status,
                     'added_by'  => $b->createdBy?->name ?? '—',
                     'url'       => route('boat-booking.show', $b->id),
-                ];
+                ] + $timelineMeta($b->booking_date, null);
             });
 
-        $todayAllBookings = $todayStay->concat($todayCab)->concat($todayBoat)->values();
+        $timeline = $windowStay->concat($windowCab)->concat($windowBoat)
+            ->filter(fn($x) => $x['start_ymd'] !== null);
+        $todayYmd = $today->toDateString();
+
+        $todayAllBookings = $timeline->where('start_ymd', $todayYmd)
+            ->sortBy('number')->values();
+        $ongoingBookings  = $timeline->filter(fn($x) => $x['start_ymd'] < $todayYmd)
+            ->sortBy('end_ymd')->values();          // finishing soonest first
+        $upcomingBookings = $timeline->filter(fn($x) => $x['start_ymd'] > $todayYmd)
+            ->sortBy(fn($x) => $x['start_ymd'] . $x['number'])->values();   // nearest date first
 
         // ── Enquiries ─────────────────────────────────────────────
         $enquiryCount = Enquiry::whereDate('created_at', $today)->count();
@@ -314,7 +319,7 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', compact(
             'totalBookingsToday', 'totalBookingsMonth', 'totalRevenueMonth',
-            'totalPending', 'revenueGrowth', 'allTimeRevenue', 'allTimeBookings',
+            'totalPending', 'revenueGrowth', 'totalRevLast', 'allTimeRevenue', 'allTimeBookings',
             'pendingPaymentsCount', 'enquiryCount',
             'stayToday', 'cabToday', 'boatToday',
             'stayMonth', 'cabMonth', 'boatMonth',
@@ -329,7 +334,7 @@ class DashboardController extends Controller
             'staffTargets',
             'teamTotalTarget', 'teamTotalAchieved', 'teamTargetPct',
             'isAdmin', 'myTargetDetail',
-            'recentBookings', 'upcomingCheckins', 'upcomingCabs', 'todayAllBookings'
+            'recentBookings', 'todayAllBookings', 'ongoingBookings', 'upcomingBookings'
         ), ['page_title' => 'Dashboard']);
     }
 

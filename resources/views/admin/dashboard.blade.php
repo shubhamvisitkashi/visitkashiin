@@ -110,7 +110,28 @@ body.dark-mode .kpi-icon          { opacity:.85; }
    accounts for the sidebar offset), instead of guessing from raw viewport width —
    that mismatch was squeezing cards too narrow on common 1400-1600px laptop/scaled
    screens and clipping values like "₹19,800" down to "₹19,8". */
-.kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:18px; margin-bottom:22px; }
+.kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin-bottom:22px; }
+@media(max-width:1200px){ .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:520px) { .kpi-grid { grid-template-columns:1fr; } }
+
+/* Stacked KPI tile: icon + label on top, big value on its own line (never wraps),
+   short context row at the bottom. Keeps every card the same height. */
+.kpi-card.kpi-tile { flex-direction:column; align-items:stretch; gap:12px; padding:18px 20px 16px 22px; }
+.kpi-top  { display:flex; align-items:center; gap:10px; position:relative; z-index:1; min-width:0; }
+.kpi-top .kpi-icon { width:40px; height:40px; font-size:1.15rem; border-radius:11px; }
+.kpi-top .kpi-label { margin:0; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.kpi-top-end { flex-shrink:0; white-space:nowrap; }
+.kpi-tile .kpi-value { position:relative; z-index:1; white-space:nowrap; font-size:clamp(1.45rem, 1.65vw, 2rem); font-variant-numeric:tabular-nums; }
+.kpi-foot { position:relative; z-index:1; margin-top:auto; padding-top:10px; border-top:1px dashed var(--border);
+            display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:.72rem; color:var(--muted); }
+.kpi-foot strong { color:var(--text); font-weight:700; }
+.kpi-pill { font-size:.66rem; font-weight:700; padding:2px 8px; border-radius:20px; background:var(--kpi-bg, #EEF2FF); color:var(--text); white-space:nowrap; }
+.kpi-pill.is-zero { background:transparent; color:var(--muted); font-weight:600; padding-left:2px; padding-right:2px; }
+.kpi-dot { color:var(--muted); }
+body.dark-mode .kpi-foot        { border-color:#334155 !important; color:#64748B !important; }
+body.dark-mode .kpi-foot strong { color:#E2E8F0 !important; }
+body.dark-mode .kpi-pill        { background:#334155 !important; color:#E2E8F0 !important; }
+body.dark-mode .kpi-pill.is-zero{ background:transparent !important; color:#64748B !important; }
 
 .kpi-card {
   background:var(--card); border-radius:var(--r); border:1px solid var(--border);
@@ -304,9 +325,14 @@ body.dark-mode .kpi-card-urgent { border-color:#F59E0B !important; }
   .dk-hero h1     { font-size:1rem; }
   .kpi-value      { font-size:1.2rem; }
 }
+@media(max-width:1200px){
+  .upcoming-row-grid { grid-template-columns:1fr 1fr !important; }
+}
 @media(max-width:768px){
   .upcoming-row-grid { grid-template-columns:1fr !important; }
 }
+.dk-bk-body  { max-height:420px; overflow-y:auto; }
+.dk-bk-count { display:inline-block; min-width:20px; padding:0 6px; margin-left:4px; border-radius:10px; background:#EEF2FF; color:#4F46E5; font-size:.68rem; font-weight:800; text-align:center; vertical-align:middle; }
 </style>
 
 <div class="dk-page">
@@ -445,55 +471,68 @@ body.dark-mode .kpi-card-urgent { border-color:#F59E0B !important; }
 @endunless
 
 {{-- ══ KPI CARDS ══ --}}
+@php
+  $kpiMix = [['🏨', 'Stay', $stayToday], ['🚗', 'Cab', $cabToday], ['⛵', 'Boat', $boatToday]];
+@endphp
 <div class="kpi-grid">
-  <div class="kpi-card" style="--kpi-color:var(--indigo);--kpi-bg:#EEF2FF;">
-    <div class="kpi-icon">📋</div>
-    <div class="kpi-body">
-      <div class="kpi-label">Today's Bookings</div>
-      <div class="kpi-value">{{ $totalBookingsToday }}</div>
-      <div class="kpi-sub">
-        🏨 {{ $stayToday }} Stay &nbsp;·&nbsp; 🚗 {{ $cabToday }} Cab &nbsp;·&nbsp; ⛵ {{ $boatToday }} Boat
-      </div>
+  {{-- Booked today (created today — trips starting today are in the panel below) --}}
+  <div class="kpi-card kpi-tile" style="--kpi-color:var(--indigo);--kpi-bg:#EEF2FF;">
+    <div class="kpi-top">
+      <div class="kpi-icon">📋</div>
+      <div class="kpi-label">Booked Today</div>
+    </div>
+    <div class="kpi-value">{{ $totalBookingsToday }}</div>
+    <div class="kpi-foot">
+      @foreach($kpiMix as [$ic, $lbl, $n])
+        <span class="kpi-pill{{ $n ? '' : ' is-zero' }}">{{ $ic }} {{ $n }} {{ $lbl }}</span>
+      @endforeach
     </div>
   </div>
 
-  <div class="kpi-card" style="--kpi-color:var(--emerald);--kpi-bg:#D1FAE5;">
-    <div class="kpi-icon">💰</div>
-    <div class="kpi-body">
-      <div class="kpi-label">This Month Revenue</div>
-      <div class="kpi-value">₹{{ moneyFormatIndia($totalRevenueMonth) }}</div>
-      <div class="kpi-sub">
-        @if($revenueGrowth > 0)
-          <span class="kpi-badge up">↑ {{ abs($revenueGrowth) }}% vs last month</span>
-        @elseif($revenueGrowth < 0)
-          <span class="kpi-badge down">↓ {{ abs($revenueGrowth) }}% vs last month</span>
-        @else
-          <span class="kpi-badge neu">Same as last month</span>
-        @endif
-      </div>
+  {{-- Revenue this month --}}
+  <div class="kpi-card kpi-tile" style="--kpi-color:var(--emerald);--kpi-bg:#D1FAE5;">
+    <div class="kpi-top">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-label">Revenue · {{ now()->format('M') }}</div>
+      @if($revenueGrowth > 0)
+        <span class="kpi-badge up kpi-top-end">↑ {{ abs($revenueGrowth) }}%</span>
+      @elseif($revenueGrowth < 0)
+        <span class="kpi-badge down kpi-top-end">↓ {{ abs($revenueGrowth) }}%</span>
+      @endif
+    </div>
+    <div class="kpi-value">₹{{ moneyFormatIndia($totalRevenueMonth) }}</div>
+    <div class="kpi-foot">
+      <span>Last month (full): <strong>₹{{ moneyFormatIndia($totalRevLast) }}</strong></span>
     </div>
   </div>
 
-  <div class="kpi-card{{ $totalPending > 0 ? ' kpi-card-urgent' : '' }}" style="--kpi-color:var(--amber);--kpi-bg:#FEF3C7;cursor:pointer;" onclick="openPendingModal()" title="Click to view pending bookings">
-    <div class="kpi-icon">⚠️</div>
-    <div class="kpi-body">
+  {{-- Pending collections --}}
+  <div class="kpi-card kpi-tile{{ $totalPending > 0 ? ' kpi-card-urgent' : '' }}" style="--kpi-color:var(--amber);--kpi-bg:#FEF3C7;cursor:pointer;"
+       onclick="openPendingModal()" title="Click to view pending bookings">
+    <div class="kpi-top">
+      <div class="kpi-icon">⚠️</div>
       <div class="kpi-label">Pending Amount</div>
-      <div class="kpi-value">₹{{ moneyFormatIndia($totalPending) }}</div>
-      <div class="kpi-sub">
-        <span>{{ $pendingPaymentsCount }} bookings have due balance</span>
-        @if($totalPending > 0)
-        <span class="kpi-badge" style="background:#FEF3C7;color:#92400E;">Review →</span>
-        @endif
-      </div>
+    </div>
+    <div class="kpi-value">₹{{ moneyFormatIndia($totalPending) }}</div>
+    <div class="kpi-foot">
+      <span><strong>{{ $pendingPaymentsCount }}</strong> {{ \Illuminate\Support\Str::plural('booking', $pendingPaymentsCount) }} with due balance</span>
+      @if($totalPending > 0)
+        <span class="kpi-badge" style="margin-left:auto;background:#FEF3C7;color:#92400E;white-space:nowrap;">Review →</span>
+      @endif
     </div>
   </div>
 
-  <div class="kpi-card" style="--kpi-color:var(--sky);--kpi-bg:#E0F2FE;">
-    <div class="kpi-icon">📅</div>
-    <div class="kpi-body">
-      <div class="kpi-label">This Month Bookings</div>
-      <div class="kpi-value">{{ $totalBookingsMonth }}</div>
-      <div class="kpi-sub">All-time: <strong>{{ number_format($allTimeBookings) }}</strong> · ₹{{ moneyFormatIndia($allTimeRevenue) }}</div>
+  {{-- Bookings this month --}}
+  <div class="kpi-card kpi-tile" style="--kpi-color:var(--sky);--kpi-bg:#E0F2FE;">
+    <div class="kpi-top">
+      <div class="kpi-icon">📅</div>
+      <div class="kpi-label">Bookings · {{ now()->format('M') }}</div>
+    </div>
+    <div class="kpi-value">{{ $totalBookingsMonth }}</div>
+    <div class="kpi-foot">
+      <span>All-time <strong>{{ number_format($allTimeBookings) }}</strong></span>
+      <span class="kpi-dot">·</span>
+      <span><strong>₹{{ moneyFormatIndia($allTimeRevenue) }}</strong></span>
     </div>
   </div>
 
@@ -524,74 +563,26 @@ body.dark-mode .kpi-card-urgent { border-color:#F59E0B !important; }
   @endif
 </div>
 
-{{-- ══ UPCOMING BOOKINGS ══ --}}
-<div class="upcoming-row-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+{{-- ══ BOOKINGS: TODAY / ONGOING / UPCOMING (7 days) ══ --}}
+<div class="upcoming-row-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:20px;">
 
-  {{-- Upcoming Check-ins --}}
-  <div class="chart-card" style="margin-bottom:0;">
-    <div class="chart-head">
-      <div class="chart-title">🏨 Upcoming Check-ins</div>
-      <span style="font-size:.7rem;color:var(--muted);">Next 7 days</span>
-    </div>
-    @if($upcomingCheckins->count())
-      @foreach($upcomingCheckins as $b)
-      @php $checkin = $b->lead?->booking_start_date; @endphp
-      <div class="upcoming-item">
-        <div class="upcoming-date">
-          <div class="ud-day">{{ $checkin ? \Carbon\Carbon::parse($checkin)->format('d') : '—' }}</div>
-          <div class="ud-mon">{{ $checkin ? \Carbon\Carbon::parse($checkin)->format('M') : '' }}</div>
-        </div>
-        <div class="upcoming-info">
-          <div class="upcoming-name">{{ $b->lead?->guest_name ?? '—' }}</div>
-          <div class="upcoming-sub">{{ $b->booking_number }} · {{ $b->lead?->pax ?? 1 }} pax</div>
-        </div>
-        <div class="upcoming-amt">₹{{ moneyFormatIndia($b->total_amount) }}</div>
-      </div>
-      @endforeach
-    @else
-      <div style="padding:26px;text-align:center;color:var(--muted);font-size:.82rem;">No upcoming check-ins in next 7 days</div>
-    @endif
-  </div>
+  @include("admin.partials.dashboard-booking-list", [
+    "items" => $todayAllBookings, "mode" => "today",
+    "title" => "📋 Today's Bookings", "hint" => "Check-ins, pickups and rides starting today",
+    "empty" => "No bookings start today",
+  ])
 
-  {{-- Today's Bookings --}}
-  <div class="chart-card" style="margin-bottom:0;">
-    <div class="chart-head">
-      <div class="chart-title">📋 Today's Bookings</div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        @php
-          $tStay = $todayAllBookings->where('type','Stay')->count();
-          $tPkg  = $todayAllBookings->where('type','Package')->count();
-          $tCab  = $todayAllBookings->where('type','Cab')->count();
-          $tBoat = $todayAllBookings->where('type','Boat')->count();
-        @endphp
-        @if($tStay)  <span style="font-size:.63rem;font-weight:700;padding:2px 7px;border-radius:20px;background:#EEF2FF;color:#3730A3;">🏨 {{ $tStay }}</span> @endif
-        @if($tPkg)   <span style="font-size:.63rem;font-weight:700;padding:2px 7px;border-radius:20px;background:#EDE9FE;color:#5B21B6;">📦 {{ $tPkg }}</span> @endif
-        @if($tCab)   <span style="font-size:.63rem;font-weight:700;padding:2px 7px;border-radius:20px;background:#FEF3C7;color:#92400E;">🚗 {{ $tCab }}</span> @endif
-        @if($tBoat)  <span style="font-size:.63rem;font-weight:700;padding:2px 7px;border-radius:20px;background:#E0F2FE;color:#0C4A6E;">⛵ {{ $tBoat }}</span> @endif
-      </div>
-    </div>
-    @forelse($todayAllBookings as $tb)
-    <div class="upcoming-item" onclick="openTodayBookingModal({{ json_encode($tb) }})"
-         style="cursor:pointer;transition:background .15s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background=''">
-      <div style="width:36px;height:36px;border-radius:10px;background:{{ $tb['bg'] }};display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;">
-        {{ $tb['icon'] }}
-      </div>
-      <div class="upcoming-info">
-        <div class="upcoming-name">{{ $tb['guest'] }}</div>
-        <div class="upcoming-sub">
-          <span style="color:var(--indigo);font-weight:700;font-family:monospace;font-size:.7rem;">{{ $tb['number'] }}</span>
-          &nbsp;·&nbsp;
-          <span style="font-size:.65rem;font-weight:700;padding:1px 6px;border-radius:20px;background:{{ $tb['bg'] }};color:{{ $tb['color'] }};">{{ $tb['type'] }}</span>
-          &nbsp;·&nbsp;
-          <span class="sb sb-{{ $tb['status'] }}" style="font-size:.62rem;">{{ ucwords(str_replace('_',' ',$tb['status'])) }}</span>
-        </div>
-      </div>
-      <div class="upcoming-amt">₹{{ moneyFormatIndia($tb['amount']) }}</div>
-    </div>
-    @empty
-    <div style="padding:28px;text-align:center;color:var(--muted);font-size:.82rem;">No bookings today</div>
-    @endforelse
-  </div>
+  @include("admin.partials.dashboard-booking-list", [
+    "items" => $ongoingBookings, "mode" => "ongoing",
+    "title" => "🔄 Ongoing Bookings", "hint" => "Started earlier, still running today",
+    "empty" => "No bookings in progress",
+  ])
+
+  @include("admin.partials.dashboard-booking-list", [
+    "items" => $upcomingBookings, "mode" => "upcoming",
+    "title" => "🗓️ Upcoming Bookings", "hint" => "Next 7 days · till " . \Carbon\Carbon::today()->addDays(7)->format("d M"),
+    "empty" => "No bookings in the next 7 days",
+  ])
 
   {{-- Today's Booking Detail Modal --}}
   <div id="todayBkModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:1100;align-items:center;justify-content:center;padding:16px;">

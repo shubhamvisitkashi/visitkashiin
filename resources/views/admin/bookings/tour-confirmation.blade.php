@@ -383,14 +383,14 @@ table.totals-table tr.grand td{font-size:1rem;}
     <div class="tcf2-section">
       <span class="lbl">Cancellation &amp; Refund Policy</span>
       <ul class="tcf2-list">
-        <li>Cancellation <strong>30+ days</strong> before departure — <strong>Full refund</strong> (minus processing fee of ₹500)</li>
-        <li>Cancellation <strong>15–29 days</strong> before departure — <strong>75% refund</strong> of total booking amount</li>
-        <li>Cancellation <strong>7–14 days</strong> before departure — <strong>50% refund</strong> of total booking amount</li>
-        <li>Cancellation <strong>3–6 days</strong> before departure — <strong>25% refund</strong> of total booking amount</li>
-        <li>Cancellation <strong>within 48 hours</strong> or No-show — <strong>No refund</strong></li>
-        <li>Refunds are processed within <strong>7–10 working days</strong> via the original payment method</li>
-        <li>In case of natural calamities, strikes or Government orders — full credit note will be issued for future travel</li>
-        <li>Date changes (reschedule) are allowed <strong>once</strong> free of charge if requested <strong>7+ days</strong> before departure</li>
+        <li>Cancellations made <strong>30 days or more</strong> prior to the scheduled departure date are eligible for a <strong>full refund</strong>, subject to a processing fee of ₹500.</li>
+        <li>Cancellations made <strong>15 to 29 days</strong> prior to departure are eligible for a refund of <strong>75%</strong> of the total booking amount.</li>
+        <li>Cancellations made <strong>7 to 14 days</strong> prior to departure are eligible for a refund of <strong>50%</strong> of the total booking amount.</li>
+        <li>Cancellations made <strong>3 to 6 days</strong> prior to departure are eligible for a refund of <strong>25%</strong> of the total booking amount.</li>
+        <li>Cancellations made <strong>within 48 hours</strong> of departure, or in the event of a no-show, are <strong>non-refundable</strong>.</li>
+        <li>Approved refunds will be processed within <strong>7 to 10 working days</strong> to the original mode of payment.</li>
+        <li>In the event of natural calamities, strikes or Government orders affecting travel, a <strong>full credit note</strong> will be issued for future travel.</li>
+        <li>A <strong>one-time change</strong> of travel date (rescheduling) is permitted free of charge, provided the request is received at least <strong>7 days</strong> prior to departure.</li>
       </ul>
     </div>
 
@@ -398,10 +398,10 @@ table.totals-table tr.grand td{font-size:1rem;}
     <div class="tcf2-section">
       <span class="lbl">Important Information</span>
       <ul class="tcf2-list">
-        <li>Carry a valid government-issued ID proof during travel</li>
-        <li>Booking is subject to availability and confirmed only after payment</li>
-        <li>Contact us at <strong>7080109917 | 7080109918 | 7080109919</strong> for any changes or assistance</li>
-        <li>This is a computer-generated confirmation — no signature required</li>
+        <li>All guests are required to carry a valid government-issued photo identification document throughout the journey.</li>
+        <li>All bookings are subject to availability and shall stand confirmed only upon receipt of payment.</li>
+        <li>For any modifications or assistance, please contact us at <strong>7080109917 | 7080109918 | 7080109919</strong>.</li>
+        <li>This is a computer-generated confirmation and does not require a signature.</li>
       </ul>
     </div>
 

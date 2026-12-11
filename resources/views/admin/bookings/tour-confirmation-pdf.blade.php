@@ -370,16 +370,16 @@ body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1a1a1a; ba
   {{-- Cancellation Policy ── --}}
   <div class="section-title">Cancellation &amp; Refund Policy</div>
   <div class="policy-box">
-    <div class="policy-title">Please read cancellation terms carefully before travel</div>
+    <div class="policy-title">Guests are requested to review the following cancellation terms carefully prior to travel.</div>
     <table class="policy-table">
-      <tr><td class="policy-dot">&#8226;</td><td>Cancellation <strong>30+ days</strong> before — Full refund (minus &#8377;500 processing fee)</td></tr>
-      <tr><td class="policy-dot">&#8226;</td><td>Cancellation <strong>15–29 days</strong> before — <strong>75% refund</strong></td></tr>
-      <tr><td class="policy-dot">&#8226;</td><td>Cancellation <strong>7–14 days</strong> before — <strong>50% refund</strong></td></tr>
-      <tr><td class="policy-dot">&#8226;</td><td>Cancellation <strong>3–6 days</strong> before — <strong>25% refund</strong></td></tr>
-      <tr><td class="policy-dot">&#8226;</td><td>Cancellation <strong>within 48 hours</strong> or No-show — <strong>No refund</strong></td></tr>
-      <tr><td class="policy-dot">&#8226;</td><td>Refunds processed within <strong>7–10 working days</strong> via original payment method</td></tr>
-      <tr><td class="policy-dot">&#8226;</td><td>Natural calamity / Govt order — full credit note issued for future travel</td></tr>
-      <tr><td class="policy-dot">&#8226;</td><td>Date change allowed <strong>once free</strong> if requested 7+ days before departure</td></tr>
+      <tr><td class="policy-dot">&#8226;</td><td>Cancellations made <strong>30 days or more</strong> prior to the scheduled departure date are eligible for a <strong>full refund</strong>, subject to a processing fee of &#8377;500.</td></tr>
+      <tr><td class="policy-dot">&#8226;</td><td>Cancellations made <strong>15 to 29 days</strong> prior to departure are eligible for a refund of <strong>75%</strong> of the booking amount.</td></tr>
+      <tr><td class="policy-dot">&#8226;</td><td>Cancellations made <strong>7 to 14 days</strong> prior to departure are eligible for a refund of <strong>50%</strong> of the booking amount.</td></tr>
+      <tr><td class="policy-dot">&#8226;</td><td>Cancellations made <strong>3 to 6 days</strong> prior to departure are eligible for a refund of <strong>25%</strong> of the booking amount.</td></tr>
+      <tr><td class="policy-dot">&#8226;</td><td>Cancellations made <strong>within 48 hours</strong> of departure, or in the event of a no-show, are <strong>non-refundable</strong>.</td></tr>
+      <tr><td class="policy-dot">&#8226;</td><td>Approved refunds will be processed within <strong>7 to 10 working days</strong> to the original mode of payment.</td></tr>
+      <tr><td class="policy-dot">&#8226;</td><td>In the event of a natural calamity or a Government order affecting travel, a <strong>full credit note</strong> will be issued for future travel.</td></tr>
+      <tr><td class="policy-dot">&#8226;</td><td>A <strong>one-time change</strong> of travel date is permitted free of charge, provided the request is received at least <strong>7 days</strong> prior to departure.</td></tr>
     </table>
   </div>
 
@@ -387,10 +387,10 @@ body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1a1a1a; ba
   <div class="notes-box">
     <div class="notes-title">Important Information</div>
     <table style="width:100%;border-collapse:collapse;">
-      <tr><td style="padding:3px 0;font-size:10.5px;color:#14532D;border-bottom:1px dashed #BBF7D0;">&#8226; Carry a valid government-issued photo ID proof during travel</td></tr>
-      <tr><td style="padding:3px 0;font-size:10.5px;color:#14532D;border-bottom:1px dashed #BBF7D0;">&#8226; Booking confirmed after full/advance payment receipt</td></tr>
-      <tr><td style="padding:3px 0;font-size:10.5px;color:#14532D;border-bottom:1px dashed #BBF7D0;">&#8226; Contact 7080109917 | 7080109918 | 7080109919 for changes or assistance</td></tr>
-      <tr><td style="padding:3px 0;font-size:10.5px;color:#14532D;">&#8226; This is a computer-generated confirmation — no signature required</td></tr>
+      <tr><td style="padding:3px 0;font-size:10.5px;color:#14532D;border-bottom:1px dashed #BBF7D0;">&#8226; All guests are required to carry a valid government-issued photo identification document throughout the journey.</td></tr>
+      <tr><td style="padding:3px 0;font-size:10.5px;color:#14532D;border-bottom:1px dashed #BBF7D0;">&#8226; This booking stands confirmed only upon receipt of the full or advance payment, as applicable.</td></tr>
+      <tr><td style="padding:3px 0;font-size:10.5px;color:#14532D;border-bottom:1px dashed #BBF7D0;">&#8226; For any modifications or assistance, please contact us at 7080109917 | 7080109918 | 7080109919.</td></tr>
+      <tr><td style="padding:3px 0;font-size:10.5px;color:#14532D;">&#8226; This is a computer-generated confirmation and does not require a signature.</td></tr>
     </table>
   </div>
 
