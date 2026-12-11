@@ -172,9 +172,6 @@
                                                 Varanasi. Safe travels !! </b></p>
                                                 </p>
                                             </ul> --}}
-                                            @php
-                                                $categories = App\Models\Admin\Category::whereIn('id', $lead_data->tm_category_ids)->groupBy('id')->get();
-                                            @endphp
                                             @foreach ($categories as $category)
                                                 {!!$category->term_and_condition!!}
                                             @endforeach

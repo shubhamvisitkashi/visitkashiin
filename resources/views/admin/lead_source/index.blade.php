@@ -94,7 +94,7 @@
 
                             @isset($edit_lead_source) <x-save-btn text="Update" /> @else <x-save-btn text="Save" /> @endisset
                             @isset($edit_lead_source)
-                                <x-cancle-btn text="Cancel" route="{{route('vendor.index')}}" />
+                                <x-cancle-btn text="Cancel" route="{{route('lead-source.index')}}" />
                             @endisset
                         </form>
                     </div>

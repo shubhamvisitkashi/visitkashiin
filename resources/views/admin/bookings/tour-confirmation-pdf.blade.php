@@ -97,16 +97,16 @@ body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1a1a1a; ba
     <tr>
       <td width="60%" valign="middle">
         @if($logoExists)
-        <img src="{{ $logoPath }}" alt="{{ websiteSetupValue('site_name') ?? 'Visit Kashi' }}"
+        <img src="{{ $logoPath }}" alt="{{ websiteSetupValue('site_name') ?: 'Visit Kashi' }}"
              style="height:48px;width:auto;max-width:220px;object-fit:contain;
                     filter:brightness(0) invert(1);margin-bottom:6px;display:block;">
         @endif
-        <div class="company-name">{{ websiteSetupValue('site_name') ?? 'Visit Kashi' }}</div>
+        <div class="company-name">{{ websiteSetupValue('site_name') ?: 'Visit Kashi' }}</div>
         <div class="company-addr">
-          {{ websiteSetupValue('address') ?? 'Varanasi, Uttar Pradesh, India' }}<br>
+          {{ websiteSetupValue('address') ?: 'Varanasi, Uttar Pradesh, India' }}<br>
           Ph: 7080109917 | 7080109918 | 7080109919
           &nbsp;|&nbsp;
-          Email: {{ websiteSetupValue('email') ?? 'info@visitkashi.in' }}
+          Email: {{ websiteSetupValue('email') ?: 'info@visitkashi.in' }}
         </div>
       </td>
       <td width="40%" valign="middle" align="right">
@@ -142,6 +142,8 @@ body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1a1a1a; ba
     $pdfBoat  = $pdfData['boat']       ?? null;
     $pdfGuide = $pdfData['guide']      ?? null;
     $pdfIncl  = $pdfData['inclusions'] ?? '';
+    // DomPDF fonts can't draw emoji: they print as empty boxes, so strip them
+    $noEmoji  = fn ($s) => trim(preg_replace('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{FE0F}\x{200D}\x{25A0}-\x{25FF}\x{10000}-\x{1EFFF}]/u', '', (string) $s));
 
     // Tour end date: use booking_end_date or fall back to last hotel checkout
     $pdfEndDate = '';
@@ -211,7 +213,7 @@ body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1a1a1a; ba
   @if($pdfIncl)
   <div style="margin-bottom:10px;">
     @foreach(array_filter(array_map('trim', explode(',', $pdfIncl))) as $inc)
-    <span style="display:inline-block;background:#EEF2FF;color:#3730A3;border:1px solid #C7D2FE;border-radius:12px;padding:2px 9px;font-size:10px;font-weight:bold;margin:2px 2px 2px 0;">{{ $inc }}</span>
+    <span style="display:inline-block;background:#EEF2FF;color:#3730A3;border:1px solid #C7D2FE;border-radius:12px;padding:2px 9px;font-size:10px;font-weight:bold;margin:2px 2px 2px 0;">{{ $noEmoji($inc) }}</span>
     @endforeach
   </div>
   @endif
@@ -307,33 +309,43 @@ body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1a1a1a; ba
 
   <div class="pkg-box">
     <div class="pkg-label">Package Summary</div>
-    <div class="pkg-text">{{ $booking->lead->short_plan ?? '—' }}</div>
+    <div class="pkg-text">{{ $noEmoji($booking->lead->short_plan) ?: '—' }}</div>
   </div>
   @if(!empty($booking->lead->plan_detail))
   <div class="itin-box">
     <div class="itin-label">Itinerary</div>
-    <div class="itin-text">{!! safe_html($booking->lead->plan_detail) !!}</div>
+    <div class="itin-text">{!! $noEmoji(safe_html($booking->lead->plan_detail)) !!}</div>
   </div>
   @endif
 
   {{-- Payment Summary ── --}}
+  <div style="page-break-inside: avoid;">{{-- keep heading + totals on one page --}}
   <div class="section-title">Payment Summary</div>
   @php
-    $paid = $booking->paid_amount ?? $booking->payments_sum_amount ?? 0;
-    $due  = max(0, $booking->total_amount - $paid);
+    // total_amount is stored NET of discount, so rebuild the gross for display:
+    // Gross − Discount = Net Payable − Paid = Balance Due
+    $paid  = $booking->paid_amount ?? $booking->payments_sum_amount ?? 0;
+    $net   = (float) $booking->total_amount;
+    $disc  = (float) ($booking->discount_amount ?? 0);
+    $gross = $net + $disc;
+    $due   = max(0, $net - $paid);
   @endphp
   <div class="amt-box">
     <table class="amt-table">
+      @if($disc > 0)
       <tr>
-        <td class="amt-lbl">Total Booking Amount</td>
-        <td class="amt-val amt-total">&#8377;{{ number_format($booking->total_amount, 0) }}</td>
+        <td class="amt-lbl">Package Amount</td>
+        <td class="amt-val">&#8377;{{ number_format($gross, 0) }}</td>
       </tr>
-      @if($booking->discount_amount > 0)
       <tr>
         <td class="amt-lbl">Discount</td>
-        <td class="amt-val amt-paid">- &#8377;{{ number_format($booking->discount_amount, 0) }}</td>
+        <td class="amt-val amt-paid">- &#8377;{{ number_format($disc, 0) }}</td>
       </tr>
       @endif
+      <tr>
+        <td class="amt-lbl">Total Booking Amount</td>
+        <td class="amt-val amt-total">&#8377;{{ number_format($net, 0) }}</td>
+      </tr>
       <tr class="amt-divider"><td colspan="2"></td></tr>
       <tr>
         <td class="amt-lbl">Amount Paid</td>
@@ -352,6 +364,7 @@ body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1a1a1a; ba
       </tr>
       @endif
     </table>
+  </div>
   </div>
 
   {{-- Cancellation Policy ── --}}
@@ -386,12 +399,12 @@ body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1a1a1a; ba
 {{-- Footer ── --}}
 <div class="footer">
   <div class="footer-text">
-    {{ websiteSetupValue('site_name') ?? 'Visit Kashi' }}
-    &nbsp;|&nbsp; {{ websiteSetupValue('address') ?? 'Varanasi, Uttar Pradesh' }}
+    {{ websiteSetupValue('site_name') ?: 'Visit Kashi' }}
+    &nbsp;|&nbsp; {{ websiteSetupValue('address') ?: 'Varanasi, Uttar Pradesh' }}
     &nbsp;|&nbsp; Ph: 7080109917 | 7080109918 | 7080109919
-    &nbsp;|&nbsp; {{ websiteSetupValue('email') ?? 'info@visitkashi.in' }}
+    &nbsp;|&nbsp; {{ websiteSetupValue('email') ?: 'info@visitkashi.in' }}
   </div>
-  <div class="footer-thanks">Thank you for choosing {{ websiteSetupValue('site_name') ?? 'Visit Kashi' }} — We look forward to serving you!</div>
+  <div class="footer-thanks">Thank you for choosing {{ websiteSetupValue('site_name') ?: 'Visit Kashi' }} — We look forward to serving you!</div>
 </div>
 
 </body>

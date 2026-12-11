@@ -104,6 +104,12 @@
 .tb-sidebar-card{background:#fff;border-radius:var(--t-r);border:1px solid var(--t-border);box-shadow:var(--t-s);padding:18px;margin-bottom:14px;}
 .tb-sidebar-title{font-size:.84rem;font-weight:800;color:var(--t-text);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--t-border);}
 .tb-amt-row{margin-bottom:12px;}
+.tb-b2b-box{background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:1px solid #FDE68A;border-radius:11px;padding:10px 14px;margin-bottom:14px;}
+.tb-b2b-head{display:flex;justify-content:space-between;align-items:center;}
+.tb-b2b-lbl{font-size:.62rem;font-weight:800;color:#92400E;text-transform:uppercase;letter-spacing:.05em;}
+.tb-b2b-val{font-size:1.05rem;font-weight:800;color:#B45309;}
+.tb-b2b-split{font-size:.68rem;color:#92400E;margin-top:4px;line-height:1.4;}
+.tb-b2b-warn{font-size:.7rem;font-weight:700;color:#DC2626;margin-top:6px;}
 
 .tb-balance-box{background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:1px solid #BFDBFE;border-radius:11px;padding:12px 16px;margin:12px 0;}
 .tb-balance-lbl{font-size:.62rem;font-weight:800;color:#1E40AF;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;}
@@ -505,7 +511,7 @@
               <label class="tb-label" style="color:#D97706;font-weight:800;">B2B Expense (₹)</label>
               <div class="tb-rupee-wrap">
                 <span class="tb-rupee">₹</span>
-                <input type="number" name="exp_cab" id="tb-exp-cab" class="tb-input tb-input-rs" min="0" value="0" oninput="tbCalcExpense()" style="border-color:#FDE68A !important;background:#FFFBEB !important;">
+                <input type="number" name="exp_cab" id="tb-exp-cab" class="tb-input tb-input-rs" min="0" value="{{ old('exp_cab', 0) }}" oninput="tbCalcExpense()" style="border-color:#FDE68A !important;background:#FFFBEB !important;">
               </div>
             </div>
           </div>
@@ -552,7 +558,7 @@
               <label class="tb-label" style="color:#D97706;font-weight:800;">B2B Expense (₹)</label>
               <div class="tb-rupee-wrap">
                 <span class="tb-rupee">₹</span>
-                <input type="number" name="exp_boat" id="tb-exp-boat" class="tb-input tb-input-rs" min="0" value="0" oninput="tbCalcExpense()" style="border-color:#FDE68A !important;background:#FFFBEB !important;">
+                <input type="number" name="exp_boat" id="tb-exp-boat" class="tb-input tb-input-rs" min="0" value="{{ old('exp_boat', 0) }}" oninput="tbCalcExpense()" style="border-color:#FDE68A !important;background:#FFFBEB !important;">
               </div>
             </div>
           </div>
@@ -590,7 +596,7 @@
               <label class="tb-label" style="color:#D97706;font-weight:800;">B2B Expense (₹)</label>
               <div class="tb-rupee-wrap">
                 <span class="tb-rupee">₹</span>
-                <input type="number" name="exp_guide" id="tb-exp-guide" class="tb-input tb-input-rs" min="0" value="0" oninput="tbCalcExpense()" style="border-color:#FDE68A !important;background:#FFFBEB !important;">
+                <input type="number" name="exp_guide" id="tb-exp-guide" class="tb-input tb-input-rs" min="0" value="{{ old('exp_guide', 0) }}" oninput="tbCalcExpense()" style="border-color:#FDE68A !important;background:#FFFBEB !important;">
               </div>
             </div>
           </div>
@@ -668,11 +674,21 @@
   <div class="tb-sidebar-card">
     <div class="tb-sidebar-title">💳 Booking Amount</div>
 
+    {{-- Live total of all B2B costs entered so far (hotels + cab + boat + guide) --}}
+    <div class="tb-b2b-box" id="tb-b2b-box">
+      <div class="tb-b2b-head">
+        <span class="tb-b2b-lbl">Total B2B Amount</span>
+        <span class="tb-b2b-val" id="tb-b2b-total">₹0</span>
+      </div>
+      <div class="tb-b2b-split" id="tb-b2b-split">No B2B cost entered yet</div>
+      <div class="tb-b2b-warn" id="tb-b2b-warn" style="display:none;"></div>
+    </div>
+
     <div class="tb-amt-row">
       <label class="tb-label">Total Booking Amount (₹) <span class="req">*</span></label>
       <div class="tb-rupee-wrap">
         <span class="tb-rupee">₹</span>
-        <input type="number" name="booking_amount" id="tb-booking-amt" class="tb-input tb-input-rs"
+        <input type="number" name="booking_amount" id="tb-booking-amt" class="tb-input tb-input-rs" value="{{ old('booking_amount') }}"
                placeholder="Amount charged to client" min="0" step="1" required
                style="font-size:1.05rem;font-weight:700;"
                oninput="tbCalcBalance();tbCalcExpense()">
@@ -683,7 +699,7 @@
       <label class="tb-label">Discount (₹)</label>
       <div class="tb-rupee-wrap">
         <span class="tb-rupee">₹</span>
-        <input type="number" name="discount" id="tb-discount" class="tb-input tb-input-rs" value="0" min="0" oninput="tbCalcBalance();tbCalcExpense()">
+        <input type="number" name="discount" id="tb-discount" class="tb-input tb-input-rs" value="{{ old('discount', 0) }}" min="0" oninput="tbCalcBalance();tbCalcExpense()">
       </div>
     </div>
 
@@ -691,7 +707,7 @@
       <label class="tb-label">Advance Paid (₹)</label>
       <div class="tb-rupee-wrap">
         <span class="tb-rupee">₹</span>
-        <input type="number" name="advance_paid" id="tb-advance" class="tb-input tb-input-rs" value="0" min="0" oninput="tbCalcBalance()">
+        <input type="number" name="advance_paid" id="tb-advance" class="tb-input tb-input-rs" value="{{ old('advance_paid', 0) }}" min="0" oninput="tbCalcBalance()">
       </div>
     </div>
 
@@ -997,6 +1013,19 @@ function tbSumHotels() {
 function fmt(v) {
   return '₹' + Math.max(0, v).toLocaleString('en-IN');
 }
+/* Mobile sticky bar summary line: B2B · Booking · Discount · Advance */
+function tbMobInfo() {
+  var mobInfo = document.getElementById('tb-mob-booking-info');
+  if (!mobInfo) return;
+  var b2b = v('tb-exp-hotel') + v('tb-exp-cab') + v('tb-exp-boat') + v('tb-exp-guide');
+  var booking = v('tb-booking-amt'), discount = v('tb-discount'), advance = v('tb-advance');
+  mobInfo.textContent = (b2b > 0 ? 'B2B: ' + fmt(b2b) + ' · ' : '') + 'Booking: ' + fmt(booking)
+    + (discount > 0 ? ' · Disc: ' + fmt(discount) : '') + (advance > 0 ? ' · Adv: ' + fmt(advance) : '');
+}
+/* Like fmt() but keeps the sign, so a loss shows as −₹1,200 instead of ₹0 */
+function fmtSigned(v) {
+  return (v < 0 ? '−₹' : '₹') + Math.abs(v).toLocaleString('en-IN');
+}
 function v(id) {
   return parseFloat(document.getElementById(id)?.value || 0);
 }
@@ -1029,15 +1058,30 @@ function tbCalcExpense() {
   var profit   = net - total;
   var pct      = net > 0 ? Math.round((profit / net) * 100) : 0;
 
+  // Total B2B box above "Total Booking Amount"
+  document.getElementById('tb-b2b-total').textContent = fmt(total);
+  var parts = [['Hotel', hotel], ['Cab', cab], ['Boat', boat], ['Guide', guide]]
+    .filter(function (p) { return p[1] > 0; })
+    .map(function (p) { return p[0] + ' ' + fmt(p[1]); });
+  document.getElementById('tb-b2b-split').textContent = parts.length ? parts.join(' · ') : 'No B2B cost entered yet';
+  var warnEl = document.getElementById('tb-b2b-warn');
+  if (total > 0 && booking > 0 && net < total) {
+    warnEl.textContent = '⚠ Booking amount (after discount) is ' + fmt(total - net) + ' below B2B cost';
+    warnEl.style.display = '';
+  } else {
+    warnEl.style.display = 'none';
+  }
+  tbMobInfo();
+
   document.getElementById('tb-p-booking').textContent = fmt(net);
   document.getElementById('tb-p-expense').textContent = fmt(total);
 
   var profEl = document.getElementById('tb-p-profit');
-  profEl.textContent = fmt(profit);
+  profEl.textContent = fmtSigned(profit);
   profEl.style.color = profit >= 0 ? '#14532D' : '#EF4444';
 
   var pctEl = document.getElementById('tb-p-pct');
-  pctEl.textContent = Math.max(0, pct) + '%';
+  pctEl.textContent = pct + '%';
   pctEl.style.background = pct >= 0 ? '#D1FAE5' : '#FEE2E2';
   pctEl.style.color = pct >= 0 ? '#065F46' : '#DC2626';
 }
@@ -1054,7 +1098,7 @@ function tbCalcBalance() {
   var mobBal = document.getElementById('tb-mob-balance');
   var mobInfo = document.getElementById('tb-mob-booking-info');
   if (mobBal)  mobBal.textContent = fmt(balance);
-  if (mobInfo) mobInfo.textContent = 'Booking: ' + fmt(booking) + (discount > 0 ? ' · Disc: ' + fmt(discount) : '') + (advance > 0 ? ' · Adv: ' + fmt(advance) : '');
+  tbMobInfo();
   tbUpdateBadge();
   tbCalcExpense();
 }

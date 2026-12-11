@@ -69,6 +69,14 @@
 .tb-svc-label{font-size:.82rem;font-weight:700;color:var(--t-text);flex:1;}
 .tb-svc-badge{font-size:.75rem;font-weight:800;color:var(--t-amber);background:#FEF3C7;padding:2px 10px;border-radius:20px;border:1px solid #FDE68A;}
 .tb-svc-body{padding:14px 16px;}
+.tb-svc-x,.tb-svc-add{border:none;border-radius:7px;padding:4px 10px;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap;}
+.tb-svc-x{background:#FEE2E2;color:#DC2626;}.tb-svc-x:hover{background:#FECACA;}
+.tb-svc-add{background:#EEF2FF;color:#4F46E5;display:none;}.tb-svc-add:hover{background:#E0E7FF;}
+.tb-svc-offnote{display:none;padding:10px 16px;font-size:.76rem;color:#94A3B8;font-style:italic;}
+.tb-svc.is-off{border-style:dashed;opacity:.85;}
+.tb-svc.is-off .tb-svc-body,.tb-svc.is-off .tb-svc-x,.tb-svc.is-off .tb-svc-badge{display:none;}
+.tb-svc.is-off .tb-svc-add,.tb-svc.is-off .tb-svc-offnote{display:inline-block;}
+.tb-svc.is-off .tb-svc-head{border-bottom:none;}
 .tb-exp-bar{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:8px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:1px solid #FDE68A;border-radius:11px;padding:12px 16px;margin-top:14px;align-items:center;}
 @media(max-width:600px){.tb-exp-bar{grid-template-columns:1fr 1fr;}}
 .tb-exp-item{text-align:center;}
@@ -82,6 +90,18 @@
 .tb-sidebar-card{background:#fff;border-radius:var(--t-r);border:1px solid var(--t-border);box-shadow:var(--t-s);padding:18px;margin-bottom:14px;}
 .tb-sidebar-title{font-size:.84rem;font-weight:800;color:var(--t-text);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--t-border);}
 .tb-amt-row{margin-bottom:12px;}
+.tb-b2b-box{background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:1px solid #FDE68A;border-radius:11px;padding:10px 14px;margin-bottom:14px;}
+.tb-b2b-head{display:flex;justify-content:space-between;align-items:center;}
+.tb-b2b-lbl{font-size:.62rem;font-weight:800;color:#92400E;text-transform:uppercase;letter-spacing:.05em;}
+.tb-b2b-val{font-size:1.05rem;font-weight:800;color:#B45309;}
+.tb-b2b-split{font-size:.68rem;color:#92400E;margin-top:4px;line-height:1.4;}
+.tb-b2b-warn,.tb-overpaid{font-size:.7rem;font-weight:700;color:#DC2626;margin-top:6px;}
+.tb-paid-ro{display:flex;align-items:center;justify-content:space-between;background:#F8FAFC;border:1.5px dashed #CBD5E1;border-radius:9px;padding:8px 12px;font-weight:800;color:#059669;}
+.tb-paid-link{font-size:.72rem;font-weight:700;color:#4F46E5;text-decoration:none;}
+.pay-actions button{border:none;background:none;cursor:pointer;font-size:.72rem;font-weight:700;padding:2px 6px;border-radius:6px;}
+.pay-actions .pa-edit{color:#4F46E5;}.pay-actions .pa-edit:hover{background:#EEF2FF;}
+.pay-actions .pa-del{color:#DC2626;}.pay-actions .pa-del:hover{background:#FEE2E2;}
+.pay-actions .pa-wa{color:#059669;}.pay-actions .pa-wa:hover{background:#D1FAE5;}
 .tb-balance-box{background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:1px solid #BFDBFE;border-radius:11px;padding:12px 16px;margin:12px 0;}
 .tb-balance-lbl{font-size:.62rem;font-weight:800;color:#1E40AF;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;}
 .tb-balance-row{display:flex;align-items:center;justify-content:space-between;}
@@ -180,8 +200,8 @@
       </span>
     </p>
   </div>
-  <div class="tb-header-btns">
-</div>
+  <div class="tb-header-btns"></div>
+</div>{{-- /tb-header --}}
 
 <form action="{{ route('tour-booking.update', $booking->id) }}" method="POST" id="tb-form">
 @csrf @method('PUT')
@@ -210,7 +230,6 @@
               'required' => true,
               'placeholder' => '9876543210',
           ])
-          </div>
         </div>
         <div class="col-md-3">
           <label class="tb-label">Email</label>
@@ -225,6 +244,27 @@
             @endforeach
           </select>
         </div>
+        <div class="col-md-3">
+          <label class="tb-label">Alternate Mobile</label>
+          @include('admin.partials.phone-input', [
+              'name'        => 'alt_phone',
+              'value'       => old('alt_phone', $lead->alt_phone ?? ''),
+              'required'    => false,
+              'placeholder' => 'Alt. number',
+          ])
+        </div>
+        <div class="col-md-3">
+          <label class="tb-label">Country</label>
+          <input type="text" name="country" class="tb-input" placeholder="India" value="{{ old('country', $lead->country) }}">
+        </div>
+        <div class="col-md-3">
+          <label class="tb-label">State</label>
+          <input type="text" name="state" class="tb-input" placeholder="e.g. Uttar Pradesh" value="{{ old('state', $lead->state) }}">
+        </div>
+        <div class="col-md-3">
+          <label class="tb-label">City</label>
+          <input type="text" name="city" class="tb-input" placeholder="e.g. Varanasi" value="{{ old('city', $lead->city) }}">
+        </div>
       </div>
     </div>
   </div>
@@ -237,7 +277,7 @@
     </div>
     <div class="tb-card-body">
       <div class="row g-3">
-        <div class="col-md-5">
+        <div class="col-md-6">
           <label class="tb-label">Package Name <span class="req">*</span></label>
 @php
   // Safely extract package name (Str::after returns full string when needle missing — DON'T use it)
@@ -258,17 +298,28 @@
           <input type="text" name="package_name" id="tb-pkg-name" class="tb-input" required oninput="tbBuildSummary()"
                  value="{{ old('package_name') ?: $pkgName }}">
         </div>
-        <div class="col-md-2">
+@php
+  // Adults/children are saved separately in the service JSON since this fix;
+  // older bookings only have the combined pax, so treat it all as adults.
+  $savedChildren = (int) ($serviceData['children'] ?? 0);
+  $savedAdults   = (int) ($serviceData['adults'] ?? max(1, ($lead->pax ?? 1) - $savedChildren));
+  $savedInfants  = (int) ($serviceData['infants'] ?? 0);
+@endphp
+        <div class="col-4 col-md-2">
           <label class="tb-label">Adults</label>
           <input type="number" name="adults" id="tb-adults" class="tb-input" min="1" oninput="tbBuildSummary()"
-                 value="{{ old('adults') ?: ($lead->pax ?? 1) }}">
+                 value="{{ old('adults', $savedAdults) }}">
         </div>
-        <div class="col-md-2">
+        <div class="col-4 col-md-2">
           <label class="tb-label">Children</label>
-          <input type="number" name="children" id="tb-children" class="tb-input" min="0" value="{{ old('children', 0) }}">
+          <input type="number" name="children" id="tb-children" class="tb-input" min="0" value="{{ old('children', $savedChildren) }}">
+        </div>
+        <div class="col-4 col-md-2">
+          <label class="tb-label">Infants</label>
+          <input type="number" name="infants" id="tb-infants" class="tb-input" min="0" value="{{ old('infants', $savedInfants) }}">
         </div>
         <div class="col-md-3">
-          <label class="tb-label">Booking Date <span class="req">*</span></label>
+          <label class="tb-label">Travel Date <span class="req">*</span></label>
 @php
   $tourStartVal = optional($lead->booking_start_date)->format('Y-m-d')
                ?? optional($booking->booking_date)->format('Y-m-d')
@@ -281,6 +332,16 @@
           <label class="tb-label">Return Date</label>
           <input type="date" name="tour_end" id="tb-tour-end" class="tb-input" oninput="tbBuildSummary()"
                  value="{{ old('tour_end') ?: optional($lead->booking_end_date)->format('Y-m-d') }}">
+        </div>
+        <div class="col-md-3">
+          <label class="tb-label">Pickup Point</label>
+          <input type="text" name="pickup_point" class="tb-input" placeholder="e.g. Varanasi Airport / Hotel"
+                 value="{{ old('pickup_point', $serviceData['pickup_point'] ?? '') }}">
+        </div>
+        <div class="col-md-3">
+          <label class="tb-label">Drop Point</label>
+          <input type="text" name="drop_point" class="tb-input" placeholder="e.g. Railway Station"
+                 value="{{ old('drop_point', $serviceData['drop_point'] ?? '') }}">
         </div>
         <div class="col-12">
           <label class="tb-label">Inclusions</label>
@@ -328,17 +389,32 @@
 @php
   $sd = $serviceData ?? [];
   $h  = $sd['hotel'] ?? []; $c = $sd['cab'] ?? []; $bt = $sd['boat'] ?? []; $g = $sd['guide'] ?? [];
-  function sdVal($arr,$key,$fallback=''){ return old($key) ?: ($arr[$key] ?? $fallback); }
-  function sdSel($arr,$key,$option){ $saved = old($key) ?: ($arr[$key] ?? ''); return $saved === $option ? 'selected' : ''; }
+  // Closures, not global functions: a second render in one request would fatal with 'Cannot redeclare'
+  $sdVal = fn($arr, $key, $fallback = '') => old($key, $arr[$key] ?? $fallback);
+  $sdSel = fn($arr, $key, $option) => old($key, $arr[$key] ?? '') === $option ? 'selected' : '';
+  // Is each service really part of this booking? The type dropdowns always have a value, so a
+  // saved cab_type/boat_type alone doesn't mean a cab or boat was booked: look for real details.
+  $filled = fn($arr, $keys) => collect($keys)->contains(fn($k) => !empty($arr[$k]) && $arr[$k] !== "null");
+  $svcOn = [
+      'hotel' => !empty($sd['hotels']) || !empty($h['hotel_name']) || ($h['b2b'] ?? 0) > 0,
+      'cab'   => $filled($c, ['b2b','cab_route','cab_from','cab_to','driver_name','pickup_time']),
+      'boat'  => $filled($bt, ['b2b','boat_date','boat_time']),
+      'guide' => $filled($g, ['b2b','guide_name','guide_from','guide_to']),
+  ];
+  foreach ($svcOn as $k => $on) $svcOn[$k] = (bool) old('svc_' . $k, $on);
 @endphp
 
       {{-- Hotel / Stay — Multi-row (same as create) --}}
-      <div class="tb-svc">
+      <div class="tb-svc{{ $svcOn['hotel'] ? '' : ' is-off' }}" id="svc-hotel">
+        <input type="hidden" name="svc_hotel" id="svc-hotel-flag" value="{{ $svcOn['hotel'] ? 1 : 0 }}">
         <div class="tb-svc-head">
           <span class="tb-svc-dot" style="background:#10B981;"></span>
           <span class="tb-svc-label">🏨 Hotel / Stay</span>
           <span class="tb-svc-badge" id="tb-hotel-badge">₹{{ number_format($expenses['hotel']) }}</span>
+          <button type="button" class="tb-svc-x" onclick="tbSetService('hotel', false)" title="Remove from this booking">✕ Remove</button>
+          <button type="button" class="tb-svc-add" onclick="tbSetService('hotel', true)">＋ Add hotel</button>
         </div>
+        <div class="tb-svc-offnote">Not included in this booking</div>
         <div class="tb-svc-body" style="padding-bottom:6px;">
           <div id="hotel-rows"></div>
           <input type="hidden" name="exp_hotel" id="tb-exp-hotel" value="{{ old('exp_hotel') ?: $expenses['hotel'] }}">
@@ -351,30 +427,42 @@
       </div>
 
       {{-- Cab --}}
-      <div class="tb-svc">
+      <div class="tb-svc{{ $svcOn['cab'] ? '' : ' is-off' }}" id="svc-cab">
+        <input type="hidden" name="svc_cab" id="svc-cab-flag" value="{{ $svcOn['cab'] ? 1 : 0 }}">
         <div class="tb-svc-head">
           <span class="tb-svc-dot" style="background:#F59E0B;"></span>
           <span class="tb-svc-label">🚕 Cab / Transport</span>
           <span class="tb-svc-badge" id="tb-cab-badge">₹{{ number_format($expenses['cab']) }}</span>
+          <button type="button" class="tb-svc-x" onclick="tbSetService('cab', false)" title="Remove from this booking">✕ Remove</button>
+          <button type="button" class="tb-svc-add" onclick="tbSetService('cab', true)">＋ Add cab</button>
         </div>
+        <div class="tb-svc-offnote">Not included in this booking</div>
         <div class="tb-svc-body">
           <div class="row g-2">
             <div class="col-md-3"><label class="tb-label">Vehicle Type</label>
               <select name="cab_type" class="tb-select">
                 @foreach(['Sedan / Swift Dzire','SUV / Innova Crysta','Tempo Traveller 12 Seat','Tempo Traveller 20 Seat','Bus 26+ Seat','Other'] as $opt)
-                <option {{ sdSel($c,'cab_type',$opt) }}>{{ $opt }}</option>
+                <option {{ $sdSel($c,'cab_type',$opt) }}>{{ $opt }}</option>
                 @endforeach
               </select>
             </div>
             <div class="col-md-3"><label class="tb-label">Route</label>
               <input type="text" name="cab_route" class="tb-input" placeholder="e.g. Airport → Hotel"
-                     value="{{ sdVal($c,'cab_route') }}">
+                     value="{{ $sdVal($c,'cab_route') }}">
             </div>
             <div class="col-md-2"><label class="tb-label">From Date</label>
-              <input type="date" name="cab_from" class="tb-input" value="{{ sdVal($c,'cab_from') }}">
+              <input type="date" name="cab_from" class="tb-input" value="{{ $sdVal($c,'cab_from') }}">
             </div>
             <div class="col-md-2"><label class="tb-label">To Date</label>
-              <input type="date" name="cab_to" class="tb-input" value="{{ sdVal($c,'cab_to') }}">
+              <input type="date" name="cab_to" class="tb-input" value="{{ $sdVal($c,'cab_to') }}">
+            </div>
+            <div class="col-md-3"><label class="tb-label">Driver Name</label>
+              <input type="text" name="driver_name" class="tb-input" placeholder="e.g. Ramesh Singh"
+                     value="{{ $sdVal($c,'driver_name') }}">
+            </div>
+            <div class="col-md-2"><label class="tb-label">Pickup Time</label>
+              <input type="time" name="cab_pickup_time" class="tb-input"
+                     value="{{ old('cab_pickup_time', $c['pickup_time'] ?? '') }}">
             </div>
             <div class="col-md-2">
               <label class="tb-label" style="color:#D97706;font-weight:800;">B2B Expense (₹)</label>
@@ -388,33 +476,37 @@
       </div>
 
       {{-- Boat --}}
-      <div class="tb-svc">
+      <div class="tb-svc{{ $svcOn['boat'] ? '' : ' is-off' }}" id="svc-boat">
+        <input type="hidden" name="svc_boat" id="svc-boat-flag" value="{{ $svcOn['boat'] ? 1 : 0 }}">
         <div class="tb-svc-head">
           <span class="tb-svc-dot" style="background:#0EA5E9;"></span>
           <span class="tb-svc-label">⛵ Boat / River Ride</span>
           <span class="tb-svc-badge" id="tb-boat-badge">₹{{ number_format($expenses['boat']) }}</span>
+          <button type="button" class="tb-svc-x" onclick="tbSetService('boat', false)" title="Remove from this booking">✕ Remove</button>
+          <button type="button" class="tb-svc-add" onclick="tbSetService('boat', true)">＋ Add boat ride</button>
         </div>
+        <div class="tb-svc-offnote">Not included in this booking</div>
         <div class="tb-svc-body">
           <div class="row g-2">
             <div class="col-md-3"><label class="tb-label">Boat Type</label>
               <select name="boat_type" class="tb-select">
                 @foreach(['Normal Motor Boat','Light Motor Boat','Premium Motor Boat','Luxury Yacht','Bajra Boat','Cruise'] as $opt)
-                <option {{ sdSel($bt,'boat_type',$opt) }}>{{ $opt }}</option>
+                <option {{ $sdSel($bt,'boat_type',$opt) }}>{{ $opt }}</option>
                 @endforeach
               </select>
             </div>
             <div class="col-md-3"><label class="tb-label">Ride Type</label>
               <select name="boat_ride" class="tb-select">
                 @foreach(['Morning Boat Ride','Evening Boat Ride','Ganga Aarti Evening','Sunrise Ride','Full Day'] as $opt)
-                <option {{ sdSel($bt,'boat_ride',$opt) }}>{{ $opt }}</option>
+                <option {{ $sdSel($bt,'boat_ride',$opt) }}>{{ $opt }}</option>
                 @endforeach
               </select>
             </div>
             <div class="col-md-2"><label class="tb-label">Date</label>
-              <input type="date" name="boat_date" class="tb-input" value="{{ sdVal($bt,'boat_date') }}">
+              <input type="date" name="boat_date" class="tb-input" value="{{ $sdVal($bt,'boat_date') }}">
             </div>
             <div class="col-md-2"><label class="tb-label">Time</label>
-              <input type="time" name="boat_time" class="tb-input" value="{{ sdVal($bt,'boat_time') }}">
+              <input type="time" name="boat_time" class="tb-input" value="{{ $sdVal($bt,'boat_time') }}">
             </div>
             <div class="col-md-2">
               <label class="tb-label" style="color:#D97706;font-weight:800;">B2B Expense (₹)</label>
@@ -428,28 +520,32 @@
       </div>
 
       {{-- Guide --}}
-      <div class="tb-svc">
+      <div class="tb-svc{{ $svcOn['guide'] ? '' : ' is-off' }}" id="svc-guide">
+        <input type="hidden" name="svc_guide" id="svc-guide-flag" value="{{ $svcOn['guide'] ? 1 : 0 }}">
         <div class="tb-svc-head">
           <span class="tb-svc-dot" style="background:#8B5CF6;"></span>
           <span class="tb-svc-label">🧭 Guide</span>
           <span class="tb-svc-badge" id="tb-guide-badge">₹{{ number_format($expenses['guide']) }}</span>
+          <button type="button" class="tb-svc-x" onclick="tbSetService('guide', false)" title="Remove from this booking">✕ Remove</button>
+          <button type="button" class="tb-svc-add" onclick="tbSetService('guide', true)">＋ Add guide</button>
         </div>
+        <div class="tb-svc-offnote">Not included in this booking</div>
         <div class="tb-svc-body">
           <div class="row g-2">
             <div class="col-md-4"><label class="tb-label">Guide Name</label>
               <input type="text" name="guide_name" class="tb-input" placeholder="e.g. Ramesh Kumar"
-                     value="{{ sdVal($g,'guide_name') }}">
+                     value="{{ $sdVal($g,'guide_name') }}">
             </div>
             <div class="col-md-2"><label class="tb-label">From Date</label>
-              <input type="date" name="guide_from" class="tb-input" value="{{ sdVal($g,'guide_from') }}">
+              <input type="date" name="guide_from" class="tb-input" value="{{ $sdVal($g,'guide_from') }}">
             </div>
             <div class="col-md-2"><label class="tb-label">To Date</label>
-              <input type="date" name="guide_to" class="tb-input" value="{{ sdVal($g,'guide_to') }}">
+              <input type="date" name="guide_to" class="tb-input" value="{{ $sdVal($g,'guide_to') }}">
             </div>
             <div class="col-md-2"><label class="tb-label">Language</label>
               <select name="guide_lang" class="tb-select">
                 @foreach(['Hindi','English','Hindi + English','Foreign Language'] as $opt)
-                <option {{ sdSel($g,'guide_lang',$opt) }}>{{ $opt }}</option>
+                <option {{ $sdSel($g,'guide_lang',$opt) }}>{{ $opt }}</option>
                 @endforeach
               </select>
             </div>
@@ -513,60 +609,88 @@
   <div class="tb-sidebar-card">
     <div class="tb-sidebar-title">💳 Booking Amount</div>
 
+    {{-- Live total of all B2B costs (hotels + cab + boat + guide) --}}
+    <div class="tb-b2b-box" id="tb-b2b-box">
+      <div class="tb-b2b-head">
+        <span class="tb-b2b-lbl">Total B2B Amount</span>
+        <span class="tb-b2b-val" id="tb-b2b-total">₹{{ number_format(array_sum($expenses)) }}</span>
+      </div>
+      <div class="tb-b2b-split" id="tb-b2b-split">No B2B cost entered yet</div>
+      <div class="tb-b2b-warn" id="tb-b2b-warn" style="display:none;"></div>
+    </div>
+
     <div class="tb-amt-row">
       <label class="tb-label">Total Booking Amount (₹) <span class="req">*</span></label>
       <div class="tb-rupee-wrap">
         <span class="tb-rupee">₹</span>
         <input type="number" name="booking_amount" id="tb-booking-amt" class="tb-input tb-input-rs"
                min="0" step="1" required style="font-size:1.05rem;font-weight:700;"
-               value="{{ old('booking_amount') ?: ($booking->total_amount + ($booking->discount_amount ?? 0)) }}"
-               oninput="tbCalcBalance();tbCalcExpense()">
+               value="{{ old('booking_amount', $booking->total_amount + ($booking->discount_amount ?? 0)) }}"
+               oninput="tbCalcBalance()">
       </div>
     </div>
-
     <div class="tb-amt-row">
       <label class="tb-label">Discount (₹)</label>
       <div class="tb-rupee-wrap"><span class="tb-rupee">₹</span>
         <input type="number" name="discount" id="tb-discount" class="tb-input tb-input-rs" min="0"
-               value="{{ old('discount') !== null && old('discount') !== '' ? old('discount') : ($booking->discount_amount ?? 0) }}" oninput="tbCalcBalance();tbCalcExpense()">
+               value="{{ old('discount', $booking->discount_amount ?? 0) }}" oninput="tbCalcBalance()">
       </div>
     </div>
 
+    {{-- Paid comes from Payment History only: shown read-only so nobody edits a number that isn't saved --}}
     <div class="tb-amt-row">
-      <label class="tb-label">Advance Paid (₹)</label>
-      <div class="tb-rupee-wrap"><span class="tb-rupee">₹</span>
-        <input type="number" name="advance_paid" id="tb-advance" class="tb-input tb-input-rs" min="0"
-               value="{{ old('advance_paid') ?: $paidAmt }}" oninput="tbCalcBalance()">
+      <label class="tb-label">Paid So Far <span style="font-weight:400;color:var(--t-muted);text-transform:none;">(from payment history)</span></label>
+      <div class="tb-paid-ro">
+        <span id="tb-paid-show">₹{{ number_format($paidAmt) }}</span>
+        <a href="#payment-history" class="tb-paid-link">Manage ↓</a>
       </div>
+      <input type="hidden" id="tb-advance" value="{{ $paidAmt }}">
     </div>
-
     <div class="tb-balance-box">
       <div class="tb-balance-lbl">Balance Due</div>
       <div class="tb-balance-row">
         <div class="tb-balance-amt" id="tb-balance">₹{{ number_format($dueAmt) }}</div>
         <span class="tb-badge tb-badge-{{ $payStatus }}" id="tb-pay-badge">{{ strtoupper($payStatus) }}</span>
       </div>
+      <div class="tb-overpaid" id="tb-overpaid" style="display:none;"></div>
     </div>
 
-    <div class="tb-amt-row">
-      <label class="tb-label">Payment Status</label>
-      <select name="payment_status" id="tb-pay-status" class="tb-select" onchange="tbUpdateBadge()">
-        <option value="due"     {{ $payStatus === 'due'     ? 'selected' : '' }}>Due</option>
-        <option value="paid"    {{ $payStatus === 'paid'    ? 'selected' : '' }}>Paid</option>
-        <option value="partial" {{ $payStatus === 'partial' ? 'selected' : '' }}>Partial</option>
-      </select>
-    </div>
-    <div class="tb-amt-row" style="margin-bottom:0;">
-      <label class="tb-label">Payment Method</label>
-      <select name="payment_method" class="tb-select">
-        <option value="">Select…</option>
-        @php $pm = $booking->payments->first()?->payment_method ?? ''; @endphp
-        <option value="cash"          {{ $pm==='cash'          ? 'selected':'' }}>Cash</option>
-        <option value="upi"           {{ $pm==='upi'           ? 'selected':'' }}>UPI / GPay / PhonePe</option>
-        <option value="bank_transfer" {{ $pm==='bank_transfer' ? 'selected':'' }}>Bank Transfer</option>
-        <option value="cheque"        {{ $pm==='cheque'        ? 'selected':'' }}>Cheque</option>
-        <option value="online"        {{ $pm==='online'        ? 'selected':'' }}>Online Payment</option>
-      </select>
+    {{-- GST --}}
+    @php $gstOn = (bool) old('is_gst_invoice', $booking->is_gst_invoice); @endphp
+    <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:12px 14px;margin-top:4px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-size:.72rem;font-weight:800;color:#065F46;text-transform:uppercase;letter-spacing:.04em;">🧾 GST</span>
+        <label style="display:flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;color:#065F46;cursor:pointer;">
+          <input type="hidden" name="is_gst_invoice" value="0">
+          <input type="checkbox" name="is_gst_invoice" id="tb-gst-toggle" value="1" onchange="tbCalcGst()" {{ $gstOn ? 'checked' : '' }}>
+          Apply GST
+        </label>
+      </div>
+      <div id="tb-gst-fields"{!! $gstOn ? '' : ' style="display:none;"' !!}>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div>
+            <label class="tb-label">GST Rate</label>
+            @php $gstRate = (float) old('gst_rate', $booking->gst_rate ?? 0); @endphp
+            <select name="gst_rate" id="tb-gst-rate" class="tb-select" onchange="tbCalcGst()">
+              @foreach([0, 5, 12, 18] as $r)
+              <option value="{{ $r }}" {{ $gstRate == $r ? 'selected' : '' }}>{{ $r }}%</option>
+              @endforeach
+            </select>
+          </div>
+          <div>
+            <label class="tb-label">GST Amount</label>
+            <div class="tb-rupee-wrap"><span class="tb-rupee">₹</span>
+              <input type="number" name="gst_amount" id="tb-gst-amount" class="tb-input tb-input-rs" readonly
+                     value="{{ old('gst_amount', $booking->gst_amount ?? 0) }}" style="background:#F0FDF4 !important;">
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="tb-label">Customer GSTIN</label>
+          <input type="text" name="customer_gstin" class="tb-input" placeholder="Optional"
+                 value="{{ old('customer_gstin', $booking->customer_gstin) }}" style="font-size:.8rem;">
+        </div>
+      </div>
     </div>
   </div>
 
@@ -574,10 +698,10 @@
   <div class="tb-sidebar-card">
     <div class="tb-sidebar-title">📊 Marginal Profit</div>
     @php
-      $totalExp    = array_sum($expenses);
-      $net         = max(0, $booking->total_amount);
-      $profit      = $net - $totalExp;
-      $profitPct   = $net > 0 ? round(($profit / $net) * 100) : 0;
+      $totalExp  = array_sum($expenses);
+      $net       = max(0, $booking->total_amount);
+      $profit    = $net - $totalExp;
+      $profitPct = $net > 0 ? round(($profit / $net) * 100) : 0;
     @endphp
     <div class="tb-profit-box">
       <div class="tb-profit-row">
@@ -590,19 +714,53 @@
       </div>
       <div class="tb-profit-row" style="border-top:2px solid #A7F3D0;padding-top:8px;margin-top:4px;">
         <span class="tb-profit-lbl" style="font-weight:800;">Marginal Profit</span>
-        <span class="tb-profit-val tb-profit-final" id="tb-p-profit" style="color:{{ $profit >= 0 ? '#14532D' : '#EF4444' }};">₹{{ number_format(max(0,$profit)) }}</span>
+        <span class="tb-profit-val tb-profit-final" id="tb-p-profit" style="color:{{ $profit >= 0 ? '#14532D' : '#EF4444' }};">{{ $profit < 0 ? '−' : '' }}₹{{ number_format(abs($profit)) }}</span>
       </div>
       <div style="text-align:right;margin-top:6px;">
-        <span class="tb-profit-pct" id="tb-p-pct" style="background:{{ $profitPct >= 0 ? '#D1FAE5' : '#FEE2E2' }};color:{{ $profitPct >= 0 ? '#065F46' : '#DC2626' }};">{{ max(0,$profitPct) }}%</span>
+        <span class="tb-profit-pct" id="tb-p-pct" style="background:{{ $profitPct >= 0 ? '#D1FAE5' : '#FEE2E2' }};color:{{ $profitPct >= 0 ? '#065F46' : '#DC2626' }};">{{ $profitPct }}%</span>
       </div>
       <div style="font-size:.67rem;color:#94A3B8;text-align:center;margin-top:8px;">Booking − Expenses = Profit</div>
     </div>
   </div>
 
   {{-- Status --}}
+  @php
+    // Form status lives on the lead (confirm/pending/inquiry/cancelled); bookings.booking_status is
+    // the coarser enum. Prefer the lead value, fall back to mapping the booking enum.
+    $curStatus = old('booking_status', $lead->booking_status
+        ?: ['in_progress' => 'pending', 'cancelled' => 'cancelled'][$booking->booking_status] ?? 'confirm');
+    if (!in_array($curStatus, ['confirm', 'pending', 'inquiry', 'cancelled'])) $curStatus = 'confirm';
+    $canStatus = auth('admin')->user()->can('booking-status-change');
+  @endphp
   <div class="tb-sidebar-card" style="padding:14px 16px;">
     <label class="tb-label">Booking Status</label>
-    <input type="text" class="tb-input" value="✅ Confirmed — {{ $booking->booking_number }}" readonly style="background:#F0FDF4;color:#15803D;font-weight:600;font-size:.8rem;">
+    @if($canStatus)
+    <select name="booking_status" id="tb-bk-status" class="tb-select" onchange="tbStatusChanged()" style="font-weight:700;">
+      <option value="confirm"   {{ $curStatus === 'confirm'   ? 'selected' : '' }}>✅ Confirmed</option>
+      <option value="pending"   {{ $curStatus === 'pending'   ? 'selected' : '' }}>⏳ Pending</option>
+      <option value="inquiry"   {{ $curStatus === 'inquiry'   ? 'selected' : '' }}>❓ Inquiry</option>
+      <option value="cancelled" {{ $curStatus === 'cancelled' ? 'selected' : '' }}>❌ Cancelled</option>
+    </select>
+    <div id="tb-cancel-fields" style="{{ $curStatus === 'cancelled' ? '' : 'display:none;' }}margin-top:10px;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:10px 12px;">
+      <label class="tb-label" style="color:#B91C1C;">Cancellation Reason <span class="req">*</span></label>
+      <textarea name="cancel_reason" class="tb-textarea tb-input" rows="2" placeholder="Why was this booking cancelled?">{{ old('cancel_reason', $booking->cancel_reason) }}</textarea>
+      <label class="tb-label" style="color:#B91C1C;margin-top:8px;">Refund to Guest (₹)</label>
+      <div class="tb-rupee-wrap"><span class="tb-rupee">₹</span>
+        <input type="number" name="refund_amount" id="tb-refund" class="tb-input tb-input-rs" min="0" max="{{ $paidAmt }}"
+               value="{{ old('refund_amount', $booking->refund_amount ?? 0) }}" oninput="tbCalcRefund()">
+      </div>
+      <div style="font-size:.7rem;color:#991B1B;margin-top:6px;" id="tb-refund-note">
+        Paid ₹{{ number_format($paidAmt) }} · Kept (non-refundable): ₹<span id="tb-nonrefund">{{ number_format(max(0, $paidAmt - ($booking->refund_amount ?? 0))) }}</span>
+      </div>
+      @if($booking->cancelled_at)
+      <div style="font-size:.68rem;color:#94A3B8;margin-top:4px;">Cancelled on {{ \Carbon\Carbon::parse($booking->cancelled_at)->format('d M Y, h:i A') }}</div>
+      @endif
+    </div>
+    @else
+    <input type="text" class="tb-input" readonly style="background:#F8FAFC;font-weight:600;font-size:.8rem;"
+           value="{{ ['confirm'=>'✅ Confirmed','pending'=>'⏳ Pending','inquiry'=>'❓ Inquiry','cancelled'=>'❌ Cancelled'][$curStatus] }}">
+    <div style="font-size:.68rem;color:#94A3B8;margin-top:4px;">You don't have permission to change the status.</div>
+    @endif
   </div>
 
   {{-- Save (also in sticky top bar) --}}
@@ -619,64 +777,128 @@
 </form>
 
 {{-- ══ Payment History — outside form, full width ══ --}}
-<div class="tb-card" style="margin-top:20px;">
+@php
+  $pmLabels = ['cash'=>'Cash','upi'=>'UPI / GPay / PhonePe','bank_transfer'=>'Bank Transfer','cheque'=>'Cheque','online'=>'Online Payment','card'=>'Card'];
+  $canPayAdd  = auth('admin')->user()->can('payment-create');
+  $canPayEdit = auth('admin')->user()->can('payment-edit');
+  $canPayDel  = auth('admin')->user()->can('payment-delete');
+  $histDue    = max(0, $booking->total_amount - $paidAmt);
+@endphp
+<div class="tb-card" id="payment-history" style="margin-top:20px;">
   <div class="tb-card-head">
     <div class="tb-icon" style="background:#DCFCE7;">💸</div>
     <div class="tb-card-title">Payment History — Date Wise</div>
-    <button type="button" onclick="document.getElementById('add-payment-form').style.display=document.getElementById('add-payment-form').style.display==='none'?'block':'none'"
+    @if($canPayAdd && $histDue > 0)
+    <button type="button" onclick="tbTogglePayForm(true)"
             style="margin-left:auto;background:linear-gradient(135deg,#059669,#10B981);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:.74rem;font-weight:700;cursor:pointer;">
       + Add Payment
     </button>
+    @endif
   </div>
   <div class="tb-card-body">
-
-    {{-- Existing payments table --}}
     @if($booking->payments->isNotEmpty())
-    <table style="width:100%;border-collapse:collapse;margin-bottom:16px;">
+    <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;margin-bottom:16px;min-width:720px;">
       <thead>
         <tr style="background:#F8FAFC;border-bottom:2px solid #E2E8F0;">
-          <th style="padding:8px 12px;text-align:left;font-size:.68rem;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.04em;">Date</th>
-          <th style="padding:8px 12px;text-align:left;font-size:.68rem;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.04em;">Amount</th>
-          <th style="padding:8px 12px;text-align:left;font-size:.68rem;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.04em;">Method</th>
-          <th style="padding:8px 12px;text-align:left;font-size:.68rem;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.04em;">Note</th>
-          <th style="padding:8px 12px;text-align:left;font-size:.68rem;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.04em;">Type</th>
+          @foreach(['Date','Amount','Method / Account','Reference','Recorded By',''] as $th)
+          <th style="padding:8px 12px;text-align:left;font-size:.68rem;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.04em;">{{ $th }}</th>
+          @endforeach
         </tr>
       </thead>
       <tbody>
         @php $runningTotal = 0; @endphp
-        @foreach($booking->payments->sortBy('payment_date') as $payment)
-        @php $runningTotal += $payment->amount; @endphp
+        @foreach($booking->payments->sortBy(fn($p) => $p->payment_date . ' ' . $p->payment_time . ' ' . $p->id) as $payment)
+        @php
+          $runningTotal += $payment->amount;
+          $balAfter = max(0, $booking->total_amount - $runningTotal);
+          $pDate    = \Carbon\Carbon::parse($payment->payment_date);
+          $receipt  = urlencode(
+              "🧾 *Payment Receipt — Visit Kashi*\n\n" .
+              "Namaste *{$lead->guest_name}* ji 🙏\n" .
+              "We have received your payment.\n\n" .
+              "📋 *Booking:* {$booking->booking_number}\n" .
+              "💰 *Amount:* ₹" . number_format($payment->amount) . "\n" .
+              "📅 *Date:* " . $pDate->format('d M Y') . "\n" .
+              "💳 *Mode:* " . ($pmLabels[$payment->payment_method] ?? ucfirst($payment->payment_method)) .
+              ($payment->reference_number ? " (Ref: {$payment->reference_number})" : '') . "\n\n" .
+              "✅ *Total Paid:* ₹" . number_format($runningTotal) . "\n" .
+              ($balAfter > 0 ? "⏳ *Balance Due:* ₹" . number_format($balAfter) : "🎉 *Fully Paid*") . "\n\n" .
+              "Thank you! 🙏"
+          );
+        @endphp
         <tr style="border-bottom:1px solid #F1F5F9;">
-          <td style="padding:10px 12px;font-size:.82rem;font-weight:600;color:#0F172A;">
-            {{ \Carbon\Carbon::parse($payment->payment_date)->format('d M Y') }}
+          <td style="padding:10px 12px;font-size:.82rem;font-weight:600;color:#0F172A;white-space:nowrap;">
+            {{ $pDate->format('d M Y') }}
+            @if($payment->payment_time)<div style="font-size:.68rem;color:#94A3B8;font-weight:500;">{{ \Carbon\Carbon::parse($payment->payment_time)->format('h:i A') }}</div>@endif
+            <div style="margin-top:2px;">
+              @if($loop->first)
+                <span style="background:#DBEAFE;color:#1E40AF;font-size:.62rem;font-weight:700;padding:1px 7px;border-radius:12px;">Advance</span>
+              @else
+                <span style="background:#D1FAE5;color:#065F46;font-size:.62rem;font-weight:700;padding:1px 7px;border-radius:12px;">Part Payment</span>
+              @endif
+            </div>
           </td>
-          <td style="padding:10px 12px;font-size:.88rem;font-weight:800;color:#059669;">
-            ₹{{ number_format($payment->amount) }}
-          </td>
+          <td style="padding:10px 12px;font-size:.88rem;font-weight:800;color:#059669;white-space:nowrap;">₹{{ number_format($payment->amount) }}</td>
           <td style="padding:10px 12px;font-size:.8rem;color:#475569;">
-            {{ ucfirst(str_replace('_',' ',$payment->payment_method ?? 'Cash')) }}
+            {{ $pmLabels[$payment->payment_method] ?? ucfirst(str_replace('_',' ',$payment->payment_method ?? 'Cash')) }}
+            <div style="font-size:.7rem;color:#94A3B8;">
+              @if($payment->payment_method === 'cash')
+                Received by {{ $payment->cash_receiver_name ?: '—' }}
+              @else
+                {{ $payment->paymentAccount->account_name ?? 'No account' }}
+              @endif
+            </div>
           </td>
-          <td style="padding:10px 12px;font-size:.78rem;color:#94A3B8;">
-            {{ $payment->notes ?? '—' }}
+          <td style="padding:10px 12px;font-size:.76rem;color:#64748B;max-width:200px;">
+            {{ $payment->reference_number ?: '—' }}
+            @if($payment->notes)<div style="font-size:.7rem;color:#94A3B8;">{{ $payment->notes }}</div>@endif
           </td>
-          <td style="padding:10px 12px;">
-            @if($loop->first)
-              <span style="background:#DBEAFE;color:#1E40AF;font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:12px;">Advance</span>
-            @else
-              <span style="background:#D1FAE5;color:#065F46;font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:12px;">Part Payment</span>
+          <td style="padding:10px 12px;font-size:.76rem;color:#64748B;">{{ $adminNames[$payment->received_by] ?? '—' }}</td>
+          <td style="padding:10px 6px;white-space:nowrap;" class="pay-actions">
+            @if($tbGuestPhone)
+            <a href="https://wa.me/91{{ $tbGuestPhone }}?text={{ $receipt }}" target="_blank" title="Send receipt on WhatsApp"><button type="button" class="pa-wa">🧾 Receipt</button></a>
+            @endif
+            @if($canPayEdit)
+            <button type="button" class="pa-edit" onclick="tbToggleEditPay({{ $payment->id }})">✏️ Edit</button>
+            @endif
+            @if($canPayDel)
+            <form action="{{ route('tour-booking.delete-payment', [$booking->id, $payment->id]) }}" method="POST" style="display:inline;"
+                  onsubmit="return tbConfirmDeletePay(this, {{ (float) $payment->amount }})">
+              @csrf @method('DELETE')
+              <input type="hidden" name="reason" value="">
+              <button type="submit" class="pa-del">🗑 Delete</button>
+            </form>
             @endif
           </td>
         </tr>
+        @if($canPayEdit)
+        {{-- Inline edit row --}}
+        <tr id="pay-edit-{{ $payment->id }}" style="display:none;background:#F5F3FF;">
+          <td colspan="6" style="padding:12px;">
+            <form action="{{ route('tour-booking.update-payment', [$booking->id, $payment->id]) }}" method="POST" class="tb-pay-form">
+              @csrf @method('PUT')
+              @include('admin.bookings.partials.tour-payment-fields', ['p' => $payment, 'prefix' => 'e' . $payment->id, 'maxAmount' => $histDue + $payment->amount, 'withReason' => true])
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <button type="submit" style="background:#4F46E5;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:.8rem;font-weight:700;cursor:pointer;">Save Payment</button>
+                <button type="button" onclick="tbToggleEditPay({{ $payment->id }})" style="background:#F1F5F9;color:#475569;border:1px solid #E2E8F0;border-radius:8px;padding:8px 14px;font-size:.8rem;font-weight:600;cursor:pointer;">Cancel</button>
+              </div>
+            </form>
+          </td>
+        </tr>
+        @endif
         @endforeach
       </tbody>
       <tfoot>
         <tr style="background:#F0FDF4;border-top:2px solid #BBF7D0;">
           <td style="padding:10px 12px;font-size:.8rem;font-weight:700;color:#065F46;">Total Paid</td>
           <td style="padding:10px 12px;font-size:.92rem;font-weight:800;color:#059669;">₹{{ number_format($runningTotal) }}</td>
-          <td colspan="3" style="padding:10px 12px;">
-            @php $remaining = max(0,$booking->total_amount - $runningTotal); @endphp
+          <td colspan="4" style="padding:10px 12px;">
+            @php $remaining = $booking->total_amount - $runningTotal; @endphp
             @if($remaining > 0)
               <span style="font-size:.8rem;color:#DC2626;font-weight:700;">Due: ₹{{ number_format($remaining) }}</span>
+            @elseif($remaining < 0)
+              <span style="font-size:.8rem;color:#B45309;font-weight:700;">⚠ Overpaid by ₹{{ number_format(abs($remaining)) }}: refund the guest or correct a payment</span>
             @else
               <span style="font-size:.8rem;color:#059669;font-weight:700;">✅ Fully Paid</span>
             @endif
@@ -684,6 +906,7 @@
         </tr>
       </tfoot>
     </table>
+    </div>
     @else
     <div style="text-align:center;padding:20px;color:#94A3B8;background:#F8FAFC;border-radius:10px;margin-bottom:14px;">
       No payments recorded yet. Add the first payment below.
@@ -691,50 +914,56 @@
     @endif
 
     {{-- Add payment form --}}
-    <div id="add-payment-form" style="display:none;background:#F0FDF4;border:1.5px solid #BBF7D0;border-radius:12px;padding:16px;">
-      <div style="font-size:.72rem;font-weight:800;color:#065F46;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;">💸 Add New Payment</div>
-      <form action="{{ route('tour-booking.add-payment', $booking->id) }}" method="POST">
+    @if($canPayAdd && $histDue > 0)
+    <div id="add-payment-form" style="{{ old('amount') && !old('reason') ? '' : 'display:none;' }}background:#F0FDF4;border:1.5px solid #BBF7D0;border-radius:12px;padding:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:.72rem;font-weight:800;color:#065F46;text-transform:uppercase;letter-spacing:.06em;">💸 Add New Payment</div>
+        <div style="font-size:.75rem;color:#065F46;">Balance due: <strong>₹{{ number_format($histDue) }}</strong></div>
+      </div>
+      <form action="{{ route('tour-booking.add-payment', $booking->id) }}" method="POST" class="tb-pay-form">
         @csrf
-        <div class="row g-3">
-          <div class="col-md-3">
-            <label class="tb-label">Payment Date <span style="color:#EF4444;">*</span></label>
-            <input type="date" name="payment_date" class="tb-input" required value="{{ date('Y-m-d') }}">
-          </div>
-          <div class="col-md-2">
-            <label class="tb-label">Amount (₹) <span style="color:#EF4444;">*</span></label>
-            <div class="tb-rupee-wrap"><span class="tb-rupee">₹</span>
-              <input type="number" name="amount" class="tb-input tb-input-rs" required min="1" placeholder="0">
-            </div>
-          </div>
-          <div class="col-md-3">
-            <label class="tb-label">Payment Method</label>
-            <select name="payment_method" class="tb-select">
-              <option value="cash">Cash</option>
-              <option value="upi">UPI / GPay / PhonePe</option>
-              <option value="bank_transfer">Bank Transfer</option>
-              <option value="cheque">Cheque</option>
-              <option value="online">Online Payment</option>
-            </select>
-          </div>
-          <div class="col-md-4">
-            <label class="tb-label">Note / Reference</label>
-            <input type="text" name="notes" class="tb-input" placeholder="e.g. Advance, Final payment, UPI ref…">
-          </div>
-        </div>
-        <div style="margin-top:12px;display:flex;gap:10px;">
-          <button type="submit" style="background:linear-gradient(135deg,#059669,#10B981);color:#fff;border:none;border-radius:9px;padding:10px 22px;font-size:.84rem;font-weight:700;cursor:pointer;">
-            Save Payment
-          </button>
-          <button type="button" onclick="document.getElementById('add-payment-form').style.display='none'"
-                  style="background:#F1F5F9;color:#475569;border:1.5px solid #E2E8F0;border-radius:9px;padding:10px 16px;font-size:.84rem;font-weight:600;cursor:pointer;">
-            Cancel
-          </button>
+        @include('admin.bookings.partials.tour-payment-fields', ['p' => null, 'prefix' => 'new', 'maxAmount' => $histDue, 'withReason' => false])
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button type="submit" style="background:linear-gradient(135deg,#059669,#10B981);color:#fff;border:none;border-radius:9px;padding:10px 20px;font-size:.84rem;font-weight:700;cursor:pointer;">✓ Record Payment</button>
+          <button type="button" onclick="tbTogglePayForm(false)"
+                  style="background:#F1F5F9;color:#475569;border:1.5px solid #E2E8F0;border-radius:9px;padding:10px 16px;font-size:.84rem;font-weight:600;cursor:pointer;">Cancel</button>
         </div>
       </form>
     </div>
+    @elseif($histDue <= 0 && $booking->payments->isNotEmpty())
+    <div style="font-size:.78rem;color:#059669;font-weight:600;">✅ Nothing left to collect on this booking.</div>
+    @endif
 
   </div>
 </div>
+
+<script>
+function tbTogglePayForm(show){
+  var f=document.getElementById('add-payment-form'); if(!f)return;
+  f.style.display=show?'block':'none';
+  if(show)f.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function tbToggleEditPay(id){
+  var r=document.getElementById('pay-edit-'+id); if(!r)return;
+  r.style.display=r.style.display==='none'?'':'none';
+}
+function tbConfirmDeletePay(form, amount){
+  var reason=prompt('Delete this ₹'+amount.toLocaleString('en-IN')+' payment?\n\nEnter a reason (required, saved in the activity log):');
+  if(reason===null)return false;
+  reason=reason.trim();
+  if(!reason){alert('A reason is required to delete a payment.');return false;}
+  form.querySelector('[name="reason"]').value=reason;
+  return true;
+}
+// Show the account picker for non-cash, the cash receiver for cash
+function tbPayMethodChanged(prefix){
+  var m=document.getElementById(prefix+'-method')?.value;
+  var acc=document.getElementById(prefix+'-acc-wrap'), cash=document.getElementById(prefix+'-cash-wrap');
+  if(acc)acc.style.display=m==='cash'?'none':'';
+  if(cash)cash.style.display=m==='cash'?'':'none';
+}
+document.querySelectorAll('[data-pay-prefix]').forEach(function(el){tbPayMethodChanged(el.dataset.payPrefix);});
+</script>
 
 <div style="height:30px;"></div>
 </div>
@@ -760,6 +989,7 @@
 <script>
 /* ── Helpers ─────────────────────────────────── */
 function fmt(v){return'₹'+Math.max(0,v).toLocaleString('en-IN');}
+function fmtSigned(v){return(v<0?'−₹':'₹')+Math.abs(v).toLocaleString('en-IN');}
 function v(id){return parseFloat(document.getElementById(id)?.value||0);}
 
 // ── Share the actual voucher PDF (not a text link) ──
@@ -806,8 +1036,32 @@ async function shareVoucherPdf(btn) {
 }
 
 /* ── Expense / profit calc ───────────────────── */
+/* ── Include / remove a whole service ───────────
+   Removed: fields are disabled (not submitted, but kept on screen so "Add" restores them),
+   cost counts as ₹0, svc_<key>=0 tells the server to clear it on save. */
+var TB_SVC_INCL={hotel:'🏨 Hotel / Stay',cab:'🚕 Cab / Transport',boat:'⛵ Boat Ride',guide:'🧭 Guide'};
+function tbSvcOn(key){var f=document.getElementById('svc-'+key+'-flag');return !f||f.value==='1';}
+function tbApplyService(key){
+  var on=tbSvcOn(key),box=document.getElementById('svc-'+key);
+  if(!box)return;
+  box.classList.toggle('is-off',!on);
+  box.querySelectorAll('.tb-svc-body input,.tb-svc-body select,.tb-svc-body textarea,.tb-svc-body button').forEach(function(el){el.disabled=!on;});
+}
+function tbSetService(key,on){
+  var cost={hotel:'tb-exp-hotel',cab:'tb-exp-cab',boat:'tb-exp-boat',guide:'tb-exp-guide'}[key];
+  var label={hotel:'hotel / stay',cab:'cab',boat:'boat ride',guide:'guide'}[key];
+  if(!on&&v(cost)>0&&!confirm('Remove the '+label+' from this booking?\n\nIts B2B cost of '+fmt(v(cost))+' will be taken out when you save. You can add it back before saving.'))return;
+  document.getElementById('svc-'+key+'-flag').value=on?'1':'0';
+  tbApplyService(key);
+  if(on&&key==='hotel'&&!document.querySelector('#hotel-rows [id^="hotel-row-"]'))tbAddHotelRow();
+  // Keep the inclusion pills in step with the services
+  var label2=TB_SVC_INCL[key],pill=[...document.querySelectorAll('#incl-pills .incl-pill')].find(function(p){return p.textContent.trim()===label2;});
+  if(pill&&_inclSet.has(label2)!==on)toggleIncl(label2,pill);
+  tbCalcExpense();tbBuildSummary&&tbBuildSummary();
+}
+
 function tbCalcExpense(){
-  var hotel=v('tb-exp-hotel'),cab=v('tb-exp-cab'),boat=v('tb-exp-boat'),guide=v('tb-exp-guide'),total=hotel+cab+boat+guide;
+  var hotel=tbSvcOn('hotel')?v('tb-exp-hotel'):0,cab=tbSvcOn('cab')?v('tb-exp-cab'):0,boat=tbSvcOn('boat')?v('tb-exp-boat'):0,guide=tbSvcOn('guide')?v('tb-exp-guide'):0,total=hotel+cab+boat+guide;
   document.getElementById('tb-hotel-badge').textContent=fmt(hotel);
   document.getElementById('tb-cab-badge').textContent=fmt(cab);
   document.getElementById('tb-boat-badge').textContent=fmt(boat);
@@ -818,20 +1072,48 @@ function tbCalcExpense(){
   document.getElementById('tb-exp-guide-show').textContent=fmt(guide);
   document.getElementById('tb-total-exp').textContent=fmt(total);
   var booking=v('tb-booking-amt'),discount=v('tb-discount'),net=Math.max(0,booking-discount),profit=net-total,pct=net>0?Math.round((profit/net)*100):0;
+  // Total B2B box
+  document.getElementById('tb-b2b-total').textContent=fmt(total);
+  var parts=[['Hotel',hotel],['Cab',cab],['Boat',boat],['Guide',guide]].filter(function(p){return p[1]>0;}).map(function(p){return p[0]+' '+fmt(p[1]);});
+  document.getElementById('tb-b2b-split').textContent=parts.length?parts.join(' · '):'No B2B cost entered yet';
+  var w=document.getElementById('tb-b2b-warn');
+  if(total>0&&booking>0&&net<total){w.textContent='⚠ Booking amount (after discount) is '+fmt(total-net)+' below B2B cost';w.style.display='';}
+  else{w.style.display='none';}
   document.getElementById('tb-p-booking').textContent=fmt(net);
   document.getElementById('tb-p-expense').textContent=fmt(total);
-  var pe=document.getElementById('tb-p-profit');pe.textContent=fmt(profit);pe.style.color=profit>=0?'#14532D':'#EF4444';
-  var pp=document.getElementById('tb-p-pct');pp.textContent=Math.max(0,pct)+'%';pp.style.background=pct>=0?'#D1FAE5':'#FEE2E2';pp.style.color=pct>=0?'#065F46':'#DC2626';
+  var pe=document.getElementById('tb-p-profit');pe.textContent=fmtSigned(profit);pe.style.color=profit>=0?'#14532D':'#EF4444';
+  var pp=document.getElementById('tb-p-pct');pp.textContent=pct+'%';pp.style.background=pct>=0?'#D1FAE5':'#FEE2E2';pp.style.color=pct>=0?'#065F46':'#DC2626';
 }
 function tbCalcBalance(){
-  var booking=v('tb-booking-amt'),discount=v('tb-discount'),advance=v('tb-advance'),balance=Math.max(0,booking-discount-advance);
+  // Paid comes from recorded payments (read-only), never from a form field
+  var booking=v('tb-booking-amt'),discount=v('tb-discount'),paid=v('tb-advance'),net=Math.max(0,booking-discount),balance=Math.max(0,net-paid);
   document.getElementById('tb-balance').textContent=fmt(balance);
-  tbUpdateBadge();tbCalcExpense();
+  var op=document.getElementById('tb-overpaid');
+  if(paid>net&&booking>0){op.textContent='⚠ Already paid '+fmt(paid-net)+' more than this amount: refund or adjust a payment';op.style.display='';}
+  else{op.style.display='none';}
+  tbUpdateBadge(net,paid);tbCalcGst();tbCalcExpense();
 }
-function tbUpdateBadge(){
-  var s=document.getElementById('tb-pay-status').value,b=document.getElementById('tb-pay-badge');
-  b.textContent={'paid':'PAID','due':'DUE','partial':'PARTIAL'}[s]||'DUE';
-  b.className='tb-badge '+({'paid':'tb-badge-paid','due':'tb-badge-due','partial':'tb-badge-partial'}[s]||'tb-badge-due');
+function tbUpdateBadge(net,paid){
+  var s=paid>=net&&net>0?'paid':(paid>0?'partial':'due'),b=document.getElementById('tb-pay-badge');
+  b.textContent={'paid':'PAID','due':'DUE','partial':'PARTIAL'}[s];
+  b.className='tb-badge tb-badge-'+s;
+}
+function tbCalcGst(){
+  var t=document.getElementById('tb-gst-toggle'),f=document.getElementById('tb-gst-fields');
+  if(!t||!f)return;
+  if(!t.checked){f.style.display='none';return;}
+  f.style.display='';
+  var net=Math.max(0,v('tb-booking-amt')-v('tb-discount')),rate=parseFloat(document.getElementById('tb-gst-rate')?.value||0);
+  document.getElementById('tb-gst-amount').value=Math.round(net*rate/100);
+}
+function tbStatusChanged(){
+  var s=document.getElementById('tb-bk-status'),c=document.getElementById('tb-cancel-fields');
+  if(!s||!c)return;
+  c.style.display=s.value==='cancelled'?'':'none';
+}
+function tbCalcRefund(){
+  var paid=v('tb-advance'),refund=Math.min(paid,v('tb-refund')),el=document.getElementById('tb-nonrefund');
+  if(el)el.textContent=Math.max(0,paid-refund).toLocaleString('en-IN');
 }
 function tbBuildSummary(){
   var name=document.getElementById('tb-pkg-name')?.value||'',
@@ -873,7 +1155,7 @@ function tbAddHotelRow(prefill){
   div.innerHTML=`
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
       <span style="font-size:.72rem;font-weight:800;color:#059669;text-transform:uppercase;letter-spacing:.05em;">🏨 Hotel ${idx+1}</span>
-      ${idx>0?`<button type="button" onclick="tbRemoveHotelRow(${idx})" style="background:#FEE2E2;color:#DC2626;border:none;border-radius:6px;padding:3px 10px;font-size:.72rem;font-weight:700;cursor:pointer;">✕ Remove</button>`:''}
+      <button type="button" onclick="tbRemoveHotelRow(${idx})" style="background:#FEE2E2;color:#DC2626;border:none;border-radius:6px;padding:3px 10px;font-size:.72rem;font-weight:700;cursor:pointer;">✕ Remove</button>
     </div>
     <div style="display:grid;grid-template-columns:160px 1fr 140px;gap:8px;margin-bottom:8px;">
       <div>
@@ -896,13 +1178,17 @@ function tbAddHotelRow(prefill){
       </div>
       <div>
         <label class="tb-label">Room Type</label>
-        <select name="hotels[${idx}][room_type]" class="tb-select">
+        <select name="hotels[${idx}][room_type]" class="tb-select" onchange="tbToggleFlatName(${idx})">
           <option value="">Select…</option>
           <option>Deluxe Room</option><option>Executive Room</option>
           <option>Premium Room</option><option>Suite</option>
           <option>Homestay Flat</option><option>Dormitory</option>
         </select>
       </div>
+    </div>
+    <div id="hotel-flat-wrap-${idx}" style="display:none;margin-bottom:8px;">
+      <label class="tb-label">Flat Type / Name</label>
+      <input type="text" name="hotels[${idx}][flat_name]" id="hotel-flat-${idx}" class="tb-input" placeholder="e.g. 2 BHK Flat, 3 BHK Flat, Studio Flat">
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr 70px 1fr;gap:8px;align-items:end;">
       <div><label class="tb-label">Check-in</label>
@@ -946,6 +1232,9 @@ function tbAddHotelRow(prefill){
     // 3. Room type, dates, B2B cost
     var rtEl=div.querySelector('[name="hotels['+idx+'][room_type]"]');
     if(rtEl&&prefill.room_type)rtEl.value=prefill.room_type;
+    var flEl=document.getElementById('hotel-flat-'+idx);
+    if(flEl&&prefill.flat_name)flEl.value=prefill.flat_name;
+    tbToggleFlatName(idx);
     var ciEl=document.getElementById('hotel-ci-'+idx);
     if(ciEl&&prefill.checkin)ciEl.value=prefill.checkin;
     var coEl=document.getElementById('hotel-co-'+idx);
@@ -959,8 +1248,26 @@ function tbAddHotelRow(prefill){
 
 function tbRemoveHotelRow(idx){
   var row=document.getElementById('hotel-row-'+idx);
-  if(row)row.remove();
+  if(!row)return;
+  var rows=document.querySelectorAll('#hotel-rows [id^="hotel-row-"]');
+  // Removing the last hotel = no stay in this booking: switch the whole section off
+  if(rows.length===1){tbSetService('hotel',false);return;}
+  row.remove();
+  tbRenumberHotels();
   tbSumHotels();
+}
+function tbRenumberHotels(){
+  document.querySelectorAll('#hotel-rows [id^="hotel-row-"]').forEach(function(r,i){
+    var t=r.querySelector('span');if(t)t.textContent='🏨 Hotel '+(i+1);
+  });
+}
+
+function tbToggleFlatName(idx){
+  var sel=document.querySelector('[name="hotels['+idx+'][room_type]"]');
+  var wrap=document.getElementById('hotel-flat-wrap-'+idx);
+  if(!sel||!wrap)return;
+  // Hidden inputs still submit, so a saved flat name is kept even when hidden
+  wrap.style.display=sel.value==='Homestay Flat'?'':'none';
 }
 
 function tbCalcRowNights(idx){
@@ -1063,6 +1370,8 @@ document.addEventListener('DOMContentLoaded',function(){
     tbAddHotelRow();
   }
   _syncIncl();
+  ['hotel','cab','boat','guide'].forEach(tbApplyService);
+  tbCalcBalance();
 });
 </script>
 

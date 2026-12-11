@@ -187,9 +187,9 @@ table.totals-table tr.grand td{font-size:1rem;}
     {{-- Company header --}}
     <div class="co-header">
       <h1>{{ $brand['name'] }} - {{ $pkgName }}</h1>
-      <p class="co-addr">Address: {{ websiteSetupValue('address') ?? 'Varanasi, Uttar Pradesh, India' }}</p>
+      <p class="co-addr">Address: {{ websiteSetupValue('address') ?: 'Varanasi, Uttar Pradesh, India' }}</p>
       <p>Support: 7080109917, 7080109918, 7080109919</p>
-      <p>Email: {{ websiteSetupValue('email') ?? 'info@visitkashi.in' }}</p>
+      <p>Email: {{ websiteSetupValue('email') ?: 'info@visitkashi.in' }}</p>
     </div>
 
     {{-- Title row --}}
@@ -347,16 +347,21 @@ table.totals-table tr.grand td{font-size:1rem;}
 
     {{-- Payment Summary --}}
     <table class="totals-table">
-      <tr>
-        <td>Total Booking Amount</td>
-        <td>₹{{ number_format($booking->total_amount, 0) }}</td>
-      </tr>
+      {{-- total_amount is stored NET of discount; show gross → discount → net --}}
       @if($booking->discount_amount > 0)
+      <tr>
+        <td>Package Amount</td>
+        <td>₹{{ number_format($booking->total_amount + $booking->discount_amount, 0) }}</td>
+      </tr>
       <tr>
         <td>Discount</td>
         <td>− ₹{{ number_format($booking->discount_amount, 0) }}</td>
       </tr>
       @endif
+      <tr>
+        <td>Total Booking Amount</td>
+        <td>₹{{ number_format($booking->total_amount, 0) }}</td>
+      </tr>
       <tr>
         <td>Amount Paid</td>
         <td>₹{{ number_format($booking->paid_amount ?? $booking->payments_sum_amount ?? 0, 0) }}</td>

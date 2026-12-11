@@ -139,6 +139,8 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('bookings/tour/store', 'TourBookingController@store')->name('tour-booking.store');
             Route::get('bookings/tour/{id}/view', 'TourBookingController@view')->name('tour-booking.view');
             Route::post('bookings/tour/{id}/payment', 'TourBookingController@addPayment')->name('tour-booking.add-payment');
+            Route::put('bookings/tour/{id}/payment/{paymentId}', 'TourBookingController@updatePayment')->name('tour-booking.update-payment');
+            Route::delete('bookings/tour/{id}/payment/{paymentId}', 'TourBookingController@deletePayment')->name('tour-booking.delete-payment');
             Route::get('bookings/tour/{id}', 'TourBookingController@show')->name('tour-booking.show');
             Route::put('bookings/tour/{id}', 'TourBookingController@update')->name('tour-booking.update');
             Route::get('bookings/tour/{id}/confirmation', 'TourBookingController@confirmation')->name('tour-booking.confirmation');

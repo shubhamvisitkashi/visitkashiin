@@ -280,7 +280,7 @@ class BoatBookingController extends Controller
 
     public function edit($booking_id) {
         $boat_types = BoatType::orderBy('sort_order')->get();
-        $booking = BoatBooking::where('booking_id', $booking_id)->with('boat.boatType')->withSum('payments', 'amount')->first();
+        $booking = BoatBooking::where('booking_id', $booking_id)->with('boat.boatType')->withSum('payments', 'amount')->firstOrFail();
 
         $leadSources     = \App\Models\LeadSource::orderBy('name')->get();
         $paymentAccounts = \App\Models\PaymentAccount::where('is_active', 1)->orderBy('account_name')->get();
@@ -546,7 +546,7 @@ class BoatBookingController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Boat booking store failed', ['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
+            Log::error('Boat booking store failed', ['error' => $e->getMessage(), 'at' => $e->getFile() . ':' . $e->getLine()]);
             return back()->withInput()->with('error', 'Failed to create booking: ' . $e->getMessage());
         }
     }

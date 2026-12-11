@@ -397,7 +397,14 @@ class LeadController extends Controller
     public function invoice($id)
     {
         $lead_data = Lead::with('getAddedBy')->with('leadPayments')->withSum('leadPayments','paid_amount')->findOrFail($id);
-        return view('admin.lead.invoice',compact('lead_data'), ['page_title' => 'Invoice']);
+
+        // tm_category_ids is NULL for leads created without terms categories.
+        $categoryIds = array_filter((array) ($lead_data->tm_category_ids ?? []));
+        $categories  = $categoryIds
+            ? \App\Models\Admin\Category::whereIn('id', $categoryIds)->get()
+            : collect();
+
+        return view('admin.lead.invoice',compact('lead_data', 'categories'), ['page_title' => 'Invoice']);
     }
 
     /**
@@ -508,8 +515,7 @@ class LeadController extends Controller
 
             return response()->json($events);
         } catch (\Exception $e) {
-            \Log::error('Leads Calendar Error: ' . $e->getMessage());
-            \Log::error($e->getTraceAsString());
+            \Log::error('Leads Calendar Error: ' . $e->getMessage(), ['at' => $e->getFile() . ':' . $e->getLine()]);
             // Return empty array so calendar doesn't break
             return response()->json([]);
         }

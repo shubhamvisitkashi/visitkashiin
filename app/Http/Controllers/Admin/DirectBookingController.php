@@ -183,11 +183,7 @@ class DirectBookingController extends Controller
             }
 
         } catch (\Illuminate\Validation\ValidationException $e) {
-            Log::error('Direct booking validation failed', [
-                'errors' => $e->errors(),
-                'input' => $request->except(['_token'])
-            ]);
-            
+            // Validation mistakes are user input errors, not application errors: don't log them.
             return back()->withErrors($e->errors())->withInput()
                 ->with('error', 'Please fix the validation errors and try again.');
         }
@@ -321,14 +317,6 @@ class DirectBookingController extends Controller
 
             DB::commit();
 
-            // Log activity
-            Log::info('Direct booking created', [
-                'booking_id' => $booking->id,
-                'lead_id' => $lead->id,
-                'quotation_id' => $quotation->id,
-                'created_by' => auth('admin')->id(),
-            ]);
-
             return redirect()->route('bookings.show', $booking->id)
                 ->with('success', 'Booking created successfully! Booking Number: ' . $booking->booking_number)
                 ->with('show_whatsapp', true);
@@ -338,7 +326,7 @@ class DirectBookingController extends Controller
             
             Log::error('Direct booking creation failed', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+                'at'    => $e->getFile() . ':' . $e->getLine(),
             ]);
 
             return back()->withInput()
