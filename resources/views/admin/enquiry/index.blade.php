@@ -345,18 +345,6 @@
     </div>
 
     {{-- Flash messages --}}
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-    @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show">
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
 
     <form id="bulk-delete-form" action="{{ route('enquiry.bulk-delete') }}" method="POST" class="search-card d-flex flex-wrap align-items-center gap-3">
         @csrf
@@ -2184,11 +2172,11 @@ selectAll.addEventListener('change', function () {
 enquiryBoxes.forEach(function (box) { box.addEventListener('change', updateEnquirySelection); });
 bulkForm.addEventListener('submit', function (event) {
     var count = enquiryBoxes.filter(function (box) { return box.checked; }).length;
-    if (!count || !confirm('Delete ' + count + ' selected enquiries? This cannot be undone.')) {
-        event.preventDefault();
-        return;
-    }
-    bulkButton.disabled = true;
+    if (!count) { event.preventDefault(); return; }
+    if (bulkForm.dataset.vkConfirmed === '1') { delete bulkForm.dataset.vkConfirmed; bulkButton.disabled = true; return; }
+    event.preventDefault();
+    vkConfirm({ title: 'Delete ' + count + ' selected ' + (count === 1 ? 'enquiry' : 'enquiries') + '?', text: 'This cannot be undone.', confirmText: 'Yes, delete' })
+        .then(function (ok) { if (ok) { bulkForm.dataset.vkConfirmed = '1'; bulkForm.requestSubmit(); } });
 });
 window.addEventListener('pageshow', updateEnquirySelection);
 updateEnquirySelection();
@@ -2196,8 +2184,11 @@ updateEnquirySelection();
 // Delete confirmation
 document.querySelectorAll('.delete-form').forEach(function(form) {
     form.addEventListener('submit', function(e) {
+        if (this.dataset.vkConfirmed === '1') { delete this.dataset.vkConfirmed; return; }
         e.preventDefault();
-        if (confirm('Delete this enquiry? This cannot be undone.')) this.submit();
+        var f = this;
+        vkConfirm({ title: 'Delete this enquiry?', text: 'This cannot be undone.', confirmText: 'Yes, delete' })
+            .then(function (ok) { if (ok) { f.dataset.vkConfirmed = '1'; f.requestSubmit(); } });
     });
 });
 </script>

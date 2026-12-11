@@ -104,9 +104,6 @@
     </div>
 </div>
 
-@if(session('success'))
-<div style="background:#DCFCE7;color:#166534;border:1px solid #A7F3D0;border-radius:10px;padding:10px 16px;margin-bottom:16px;font-size:.83rem;font-weight:600;">{{ session('success') }}</div>
-@endif
 
 {{-- Filters --}}
 <form method="GET" action="{{ route('profit-analytics.index') }}" class="pan-filter">
@@ -377,7 +374,7 @@ $typeBadge = ['Tour'=>'#4F46E5','Cab'=>'#0369A1','Boat'=>'#0891B2','Package'=>'#
                         <button type="button"
                             onclick="editExpense({{ $e->id }}, '{{ $e->type }}', '{{ addslashes($e->category) }}', {{ $e->amount }}, '{{ $e->expense_date->format('Y-m-d') }}', '{{ addslashes($e->notes ?? '') }}', {{ $e->staff_id ?? 'null' }}, '{{ addslashes($e->party_name ?? '') }}')"
                             style="border:none;background:none;color:#4F46E5;cursor:pointer;font-size:.75rem;font-weight:700;margin-right:10px;">Edit</button>
-                        <form method="POST" action="{{ route('expenses.destroy', $e->id) }}" onsubmit="return confirm('Delete this expense?');" style="display:inline;">
+                        <form method="POST" action="{{ route('expenses.destroy', $e->id) }}" data-confirm="Delete this expense?" style="display:inline;">
                             @csrf
                             @method('DELETE')
                             <input type="hidden" name="start_date" value="{{ $startDate }}">

@@ -18,8 +18,8 @@ class BoatmanController extends Controller
     {
         $request->validate([
             'name'      => 'required|string|max:255',
-            'phone'     => 'nullable|string|max:20',
-            'alt_phone' => 'nullable|string|max:20',
+            'phone'     => 'nullable|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
+            'alt_phone' => 'nullable|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
             'ghat'      => 'nullable|string|max:255',
             'notes'     => 'nullable|string',
         ]);
@@ -40,8 +40,8 @@ class BoatmanController extends Controller
     {
         $request->validate([
             'name'      => 'required|string|max:255',
-            'phone'     => 'nullable|string|max:20',
-            'alt_phone' => 'nullable|string|max:20',
+            'phone'     => 'nullable|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
+            'alt_phone' => 'nullable|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
             'ghat'      => 'nullable|string|max:255',
             'notes'     => 'nullable|string',
         ]);

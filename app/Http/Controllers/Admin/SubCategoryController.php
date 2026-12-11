@@ -78,6 +78,7 @@ class SubCategoryController extends Controller
      */
     public function show($id)
     {
+        abort_unless(request()->isMethod('post'), 405); // status toggle: POST + CSRF only
         $data = SubCategory::find($id);
         if($data->is_active == "active"){
             $data->is_active = "inactivate";
@@ -142,6 +143,6 @@ class SubCategoryController extends Controller
     public function destroy($id)
     {
         SubCategory::destroy($id);
-        return redirect()->route('sub-category.index')->with('error', 'Sub Category delete successfully !!');
+        return redirect()->route('sub-category.index')->with('success', 'Sub-category deleted.');
     }
 }

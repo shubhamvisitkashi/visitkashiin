@@ -86,17 +86,17 @@ $isAdmin = Auth::guard('admin')->user()->id == 1;
 
             {{-- Status --}}
             <td class="text-center">
-                @if($agent->is_active == '1')
-                <a href="{{ route('agent.show', $agent->id) }}?status=0" class="ag-on"
-                   onclick="return confirm('Set {{ addslashes($agent->name) }} as Inactive?')">
-                   ● Active
-                </a>
-                @else
-                <a href="{{ route('agent.show', $agent->id) }}?status=1" class="ag-off"
-                   onclick="return confirm('Set {{ addslashes($agent->name) }} as Active?')">
-                   ○ Inactive
-                </a>
-                @endif
+                @php $agOn = $agent->is_active == '1'; @endphp
+                <form action="{{ route('agent.toggle', $agent->id) }}" method="POST" style="display:inline;"
+                      data-confirm="Set {{ $agent->name }} as {{ $agOn ? 'inactive' : 'active' }}?"
+                      data-confirm-text="{{ $agOn ? 'They will no longer be available to pick on new bookings.' : 'They will be available to pick on new bookings again.' }}"
+                      @unless($agOn) data-confirm-safe @endunless>
+                    @csrf
+                    <input type="hidden" name="status" value="{{ $agOn ? 0 : 1 }}">
+                    <button type="submit" class="{{ $agOn ? 'ag-on' : 'ag-off' }}" style="border:0;background:none;padding:0;cursor:pointer;">
+                        {{ $agOn ? '● Active' : '○ Inactive' }}
+                    </button>
+                </form>
             </td>
 
             {{-- Actions --}}

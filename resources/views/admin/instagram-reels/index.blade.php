@@ -107,12 +107,6 @@
 
 <div class="ig-page">
 
-@if(session('success'))
-<div class="ig-alert">
-    <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path stroke="#10B981" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-    {{ session('success') }}
-</div>
-@endif
 
 {{-- Header --}}
 <div class="ig-header">
@@ -251,7 +245,7 @@
                                 <a href="{{ $r->reel_url }}" target="_blank" class="ig-ext-link" title="Open on Instagram">
                                     <svg width="10" height="10" fill="none" viewBox="0 0 24 24"><path stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                                 </a>
-                                <form action="{{ route('instagram-reels.destroy', $r) }}" method="POST" style="display:contents;" onsubmit="return confirm('Delete this reel?')">
+                                <form action="{{ route('instagram-reels.destroy', $r) }}" method="POST" style="display:contents;" data-confirm="Delete this reel?">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="ig-ract ig-ract-del">
                                         <svg fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>

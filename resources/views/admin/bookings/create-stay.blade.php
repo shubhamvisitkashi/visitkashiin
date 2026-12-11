@@ -290,11 +290,6 @@
     <button class="btn-close" data-bs-dismiss="alert"></button>
   </div>
   @endif
-  @if(session('error'))
-  <div class="alert alert-danger alert-dismissible fade show mb-3" style="border-radius:12px;">
-    {{ session('error') }}<button class="btn-close" data-bs-dismiss="alert"></button>
-  </div>
-  @endif
 
   {{-- Header --}}
   <div class="sb-header">

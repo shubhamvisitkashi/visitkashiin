@@ -98,12 +98,6 @@
 <div class="vn-page">
 
 {{-- Flash --}}
-@if(session('success'))
-<div class="vn-alert vn-alert-ok"><i data-feather="check-circle" style="stroke:#10B981;"></i> {{ session('success') }}</div>
-@endif
-@if(session('error'))
-<div class="vn-alert vn-alert-err"><i data-feather="alert-circle" style="stroke:#EF4444;"></i> {{ session('error') }}</div>
-@endif
 
 {{-- Hero --}}
 <div class="vn-hero">

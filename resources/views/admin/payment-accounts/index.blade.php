@@ -110,12 +110,6 @@
 
 <div class="pa-page">
 
-@if(session('success'))
-<div class="pa-alert pa-alert-ok"><i data-feather="check-circle" style="width:18px;height:18px;flex-shrink:0;"></i> {{ session('success') }}</div>
-@endif
-@if(session('error'))
-<div class="pa-alert pa-alert-err"><i data-feather="alert-circle" style="width:18px;height:18px;flex-shrink:0;"></i> {{ session('error') }}</div>
-@endif
 
 {{-- Header --}}
 <div class="pa-header">
@@ -229,7 +223,7 @@
                         </button>
                     </form>
                     <form action="{{ route('payment-accounts.destroy', $acc->id) }}" method="POST" style="display:contents;"
-                          onsubmit="return confirm('Delete {{ addslashes($acc->account_name) }}?')">
+                          data-confirm="Delete {{ $acc->account_name }}?">
                         @csrf @method('DELETE')
                         <button type="submit" class="atm-act-btn atm-act-del" title="Delete">
                             <i data-feather="trash-2"></i>

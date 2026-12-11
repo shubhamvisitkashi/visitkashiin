@@ -118,18 +118,6 @@
 <div class="ws-page">
 
 {{-- Flash alerts --}}
-@if(session('success'))
-<div class="ws-alert ws-alert-ok">
-    <i data-feather="check-circle" style="stroke:#10B981;"></i>
-    {{ session('success') }}
-</div>
-@endif
-@if(session('error'))
-<div class="ws-alert ws-alert-err">
-    <i data-feather="alert-circle" style="stroke:#EF4444;"></i>
-    {{ session('error') }}
-</div>
-@endif
 @if($errors->any())
 <div class="ws-alert ws-alert-err">
     <i data-feather="alert-triangle" style="stroke:#EF4444;flex-shrink:0;"></i>
@@ -463,7 +451,7 @@
                                 <i data-feather="edit-2" style="width:12px;height:12px;stroke:#4338CA;"></i>
                             </button>
                             {{-- Delete --}}
-                            <form action="{{ route('hero-slides.destroy', $slide->id) }}" method="POST" onsubmit="return confirm('Delete this slide?')">
+                            <form action="{{ route('hero-slides.destroy', $slide->id) }}" method="POST" data-confirm="Delete this slide?">
                                 @csrf @method('DELETE')
                                 <button type="submit" style="border:none;background:#FEF2F2;color:#DC2626;border-radius:7px;width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;" title="Delete slide">
                                     <i data-feather="trash-2" style="width:12px;height:12px;stroke:#DC2626;"></i>

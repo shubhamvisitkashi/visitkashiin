@@ -68,8 +68,6 @@
 
 <div class="st-page">
 
-@if(session('success'))<div class="st-alert st-alert-ok"><i data-feather="check-circle" style="width:18px;height:18px;flex-shrink:0;stroke:#10B981;"></i> {{ session('success') }}</div>@endif
-@if(session('error'))<div class="st-alert st-alert-err"><i data-feather="alert-circle" style="width:18px;height:18px;flex-shrink:0;stroke:#EF4444;"></i> {{ session('error') }}</div>@endif
 
 <div class="st-header">
     <div class="st-header-left">

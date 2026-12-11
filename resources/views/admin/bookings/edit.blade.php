@@ -297,11 +297,6 @@
       <button class="btn-close" data-bs-dismiss="alert"></button>
     </div>
   @endif
-  @if(session('error'))
-    <div class="alert alert-danger alert-dismissible fade show mb-3">
-      {{ session('error') }}<button class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-  @endif
 
   {{-- Header --}}
   <div class="cb-header">
@@ -821,7 +816,7 @@
                     <button type="button" onclick="toggleEditPayment({{ $pmt->id }})"
                             style="background:#EFF6FF;color:#2563eb;border:1px solid #BFDBFE;border-radius:5px;padding:2px 7px;font-size:.65rem;font-weight:700;cursor:pointer;">Edit</button>
                     <form action="{{ route('bookings.delete-payment', [$booking->id, $pmt->id]) }}" method="POST"
-                          onsubmit="return confirm('Delete this payment?')" style="margin:0;">
+                          data-confirm="Delete this payment?" style="margin:0;">
                       @csrf @method('DELETE')
                       <button type="submit"
                               style="background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;border-radius:5px;padding:2px 7px;font-size:.65rem;font-weight:700;cursor:pointer;">✕</button>

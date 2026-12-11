@@ -90,12 +90,12 @@ $svcColors = [
             <td class="text-center">
                 @if($vendor->is_active == '1')
                 <a href="{{ route('vendor.show', $vendor->id) }}?status=0" class="vn-status-on"
-                   onclick="return confirm('Set {{ addslashes($vendor->name) }} as Inactive?')">
+                   data-confirm="Set {{ $vendor->name }} as Inactive?">
                    ● Active
                 </a>
                 @else
                 <a href="{{ route('vendor.show', $vendor->id) }}?status=1" class="vn-status-off"
-                   onclick="return confirm('Set {{ addslashes($vendor->name) }} as Active?')">
+                   data-confirm="Set {{ $vendor->name }} as Active?">
                    ○ Inactive
                 </a>
                 @endif

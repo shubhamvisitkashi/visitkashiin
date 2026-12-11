@@ -105,23 +105,6 @@
     </div>
 
     <script>
-        $(".status_update").change(function() {
-            var id = $(this).val();
-            $.get("{{ route('lead-source.show', '') }}/" + id, function(data) {
-                console.log(data);
-
-                const Toast = Swal.mixin({
-                    toast: true,
-                    position: 'top-end',
-                    showConfirmButton: false,
-                    timer: 3000,
-                    timerProgressBar: true,
-                });
-                Toast.fire({
-                    icon: data.res,
-                    title: data.message,
-                });
-            });
-        });
+        $(".status_update").change(function() { vkToggle(this, "{{ route('lead-source.toggle', '') }}/" + this.value); });
     </script>
 @endsection

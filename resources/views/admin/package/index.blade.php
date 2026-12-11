@@ -64,22 +64,6 @@
         </div>
     </div>
     <script>
-        $(".status_update").change(function() {
-            var id = $(this).val();
-            $.get("{{ route('package.statusUpdate', '') }}/" + id, function(data) {
-
-                const Toast = Swal.mixin({
-                    toast: true,
-                    position: 'top-end',
-                    showConfirmButton: false,
-                    timer: 3000,
-                    timerProgressBar: true,
-                });
-                Toast.fire({
-                    icon: data.res,
-                    title: data.message,
-                });
-            });
-        });
+        $(".status_update").change(function() { vkToggle(this, "{{ route('package.statusUpdate', '') }}/" + this.value, { offConfirm: 'Hide this package from the website?' }); });
     </script>
 @endsection

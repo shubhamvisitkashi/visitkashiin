@@ -136,12 +136,6 @@
 
 <div class="tg-page">
 
-@if(session('success'))
-<div class="tg-alert tg-alert-ok"><i data-feather="check-circle" style="width:18px;height:18px;flex-shrink:0;"></i> {{ session('success') }}</div>
-@endif
-@if(session('error'))
-<div class="tg-alert tg-alert-err"><i data-feather="alert-circle" style="width:18px;height:18px;flex-shrink:0;"></i> {{ session('error') }}</div>
-@endif
 
 {{-- Header --}}
 <div class="tg-header">

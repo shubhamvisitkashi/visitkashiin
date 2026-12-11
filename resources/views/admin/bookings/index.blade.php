@@ -125,6 +125,31 @@
   width:132px; text-align:center; cursor:pointer;
 }
 
+/* ── Filter bar (clear layout) ── */
+.bkf { padding:14px 18px; }
+.bkf-period { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding-bottom:12px; border-bottom:1px dashed var(--h-border); }
+.bkf-seg { display:inline-flex; background:#F1F5F9; border-radius:9px; padding:3px; gap:2px; }
+.bkf-seg a { font-size:.78rem; font-weight:700; color:var(--h-sub); padding:6px 12px; border-radius:7px; text-decoration:none; white-space:nowrap; transition:background var(--h-t),color var(--h-t); }
+.bkf-seg a:hover { color:var(--h-indigo); }
+.bkf-seg a.on { background:#fff; color:var(--h-indigo); box-shadow:0 1px 3px rgba(15,23,42,.12); }
+.bkf-hint { font-size:.78rem; color:var(--h-sub); }
+.bkf-hint strong { color:var(--h-text); }
+.bkf-hint span { color:var(--h-muted); }
+.bkf-fields { display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; padding-top:12px; }
+.bkf-field label { display:block; font-size:.68rem; font-weight:700; color:var(--h-muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; }
+.bkf-field .bkf-opt { text-transform:none; letter-spacing:0; font-weight:500; }
+.bkf-actions { display:flex; gap:8px; }
+.bkf-chips { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:12px; }
+.bkf-chips-lbl { font-size:.72rem; font-weight:700; color:var(--h-muted); }
+.bkf-chip { font-size:.72rem; color:#3730A3; background:#EEF2FF; border:1px solid #C7D2FE; border-radius:20px; padding:3px 10px; text-decoration:none; }
+.bkf-chip:hover { background:#FEE2E2; border-color:#FECACA; color:#991B1B; }
+.bkf-chip span { margin-left:3px; font-weight:700; }
+@media(max-width:767px){
+  .bkf-field, .bkf-actions { width:100% !important; max-width:none !important; }
+  .bkf-actions .btn { flex:1; }
+  .bkf-seg { width:100%; } .bkf-seg a { flex:1; text-align:center; }
+}
+
 /* ── Compact booking list ── */
 .bk-list-card {
   background:var(--h-card); border-radius:var(--h-r);
@@ -812,12 +837,6 @@ tr.bk-row-selected > td { background:#EEF2FF !important; }
 
 <div class="bk-page">
 
-  @if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-      {{ session('success') }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-  @endif
 
   {{-- ── Header ── --}}
   <div class="bk-header">
@@ -842,7 +861,7 @@ tr.bk-row-selected > td { background:#EEF2FF !important; }
   @php
     $tourBase = \App\Models\Booking::whereHas('quotation.items.serviceType', fn($q) => $q->where('name','like','%tour%'));
     $todayRev = (clone $tourBase)->whereDate('booking_date', today())->sum('total_amount');
-    $monthRev = (clone $tourBase)->whereMonth('booking_date', $selectedMonth->month)->whereYear('booking_date', $selectedMonth->year)->sum('total_amount');
+    $monthRev = (clone $tourBase)->where($bkMonth)->sum('total_amount');
     $todayTours = (clone $tourBase)->whereDate('booking_date', today())->count();
     $pendingPay = (clone $tourBase)->where('pending_amount','>',0)->count();
     $totalConf  = (clone $tourBase)->where('booking_status','confirmed')->count();
@@ -888,29 +907,30 @@ tr.bk-row-selected > td { background:#EEF2FF !important; }
   </div>
   @endif
 
+  @php $mq = http_build_query(['month' => $monthStr, 'date_by' => $dateBy]); @endphp
   {{-- ── Stats ── --}}
   <div class="bk-stats">
-    <a href="{{ route('bookings.index') }}?month={{ $monthStr }}" class="bk-stat" style="--stat-color:#4F46E5;">
+    <a href="{{ route('bookings.index') }}?{{ $mq }}" class="bk-stat" style="--stat-color:#4F46E5;">
       <div class="bk-stat-label">Total</div>
       <div class="bk-stat-value">{{ $stats['total'] }}</div>
     </a>
-    <a href="{{ route('bookings.index') }}?status=confirmed&month={{ $monthStr }}" class="bk-stat" style="--stat-color:#3B82F6;">
+    <a href="{{ route('bookings.index') }}?status=confirmed&{{ $mq }}" class="bk-stat" style="--stat-color:#3B82F6;">
       <div class="bk-stat-label">Confirmed</div>
       <div class="bk-stat-value">{{ $stats['confirmed'] }}</div>
     </a>
-    <a href="{{ route('bookings.index') }}?status=in_progress&month={{ $monthStr }}" class="bk-stat" style="--stat-color:#F59E0B;">
+    <a href="{{ route('bookings.index') }}?status=in_progress&{{ $mq }}" class="bk-stat" style="--stat-color:#F59E0B;">
       <div class="bk-stat-label">Ongoing</div>
       <div class="bk-stat-value">{{ $stats['in_progress'] }}</div>
     </a>
-    <a href="{{ route('bookings.index') }}?status=completed&month={{ $monthStr }}" class="bk-stat" style="--stat-color:#10B981;">
+    <a href="{{ route('bookings.index') }}?status=completed&{{ $mq }}" class="bk-stat" style="--stat-color:#10B981;">
       <div class="bk-stat-label">Completed</div>
       <div class="bk-stat-value">{{ $stats['completed'] }}</div>
     </a>
-    <a href="{{ route('bookings.index') }}?status=cancelled&month={{ $monthStr }}" class="bk-stat" style="--stat-color:#EF4444;">
+    <a href="{{ route('bookings.index') }}?status=cancelled&{{ $mq }}" class="bk-stat" style="--stat-color:#EF4444;">
       <div class="bk-stat-label">Cancelled</div>
       <div class="bk-stat-value">{{ $stats['cancelled'] }}</div>
     </a>
-    <a href="{{ route('bookings.index') }}?has_due=1&month={{ $monthStr }}" class="bk-stat" style="--stat-color:#F97316;">
+    <a href="{{ route('bookings.index') }}?has_due=1&{{ $mq }}" class="bk-stat" style="--stat-color:#F97316;">
       <div class="bk-stat-label">With Due</div>
       <div class="bk-stat-value">{{ $stats['with_due'] }}</div>
     </a>
@@ -924,8 +944,7 @@ tr.bk-row-selected > td { background:#EEF2FF !important; }
     $isAdminTab = auth('admin')->user()->hasAnyRole(['Super Admin', 'Admin', 'Manager']);
     $myIdTab    = auth('admin')->id();
     $catBase  = \App\Models\Booking::where('booking_status','confirmed')
-                    ->whereYear('booking_date', $selectedMonth->year)
-                    ->whereMonth('booking_date', $selectedMonth->month)
+                    ->where($bkMonth)
                     ->when(!$isAdminTab, fn($q) => $q->where('created_by', $myIdTab));
     $countStay = (clone $catBase)->whereHas('quotation.items.serviceTemplate.serviceType',
         function($q){ $q->where('name','LIKE','%stay%')->orWhere('name','LIKE','%hotel%'); })->count();
@@ -933,17 +952,15 @@ tr.bk-row-selected > td { background:#EEF2FF !important; }
         function($q){ $q->where('name','LIKE','%tour%')->orWhere('name','LIKE','%package%'); })->count();
 
     // Boat & Cab have their own dedicated tables — filtered by role + selected month
-    $countBoat = \App\Models\BoatBooking::whereYear('booking_date', $selectedMonth->year)
-                    ->whereMonth('booking_date', $selectedMonth->month)
+    $countBoat = \App\Models\BoatBooking::where($boatMonth)
                     ->when(!$isAdminTab, fn($q) => $q->where('created_by', $myIdTab))->count();
-    $countCab  = \App\Models\CabBooking::whereYear('pickup_date', $selectedMonth->year)
-                    ->whereMonth('pickup_date', $selectedMonth->month)
+    $countCab  = \App\Models\CabBooking::where($cabMonth)
                     ->when(!$isAdminTab, fn($q) => $q->where('created_by', $myIdTab))->count();
     $countAll  = $stats['total'] + $countBoat + $countCab;
   @endphp
   <div class="bk-cats">
     {{-- All --}}
-    <a href="{{ route('bookings.index') }}?month={{ $monthStr }}"
+    <a href="{{ route('bookings.index') }}?{{ $mq }}"
        class="bk-cat cat-all {{ !$activeCat ? 'active' : '' }}">
       <span class="bk-cat-emoji">📋</span>
       <span class="bk-cat-label">All Bookings</span>
@@ -959,7 +976,7 @@ tr.bk-row-selected > td { background:#EEF2FF !important; }
     </a>
 
     {{-- Stay --}}
-    <a href="{{ route('bookings.index') }}?service_type=stay&month={{ $monthStr }}"
+    <a href="{{ route('bookings.index') }}?service_type=stay&{{ $mq }}"
        class="bk-cat cat-stay {{ str_contains(strtolower($activeCat),'stay') || str_contains(strtolower($activeCat),'hotel') ? 'active' : '' }}">
       <span class="bk-cat-emoji">🏨</span>
       <span class="bk-cat-label">Stay</span>
@@ -975,7 +992,7 @@ tr.bk-row-selected > td { background:#EEF2FF !important; }
     </a>
 
     {{-- Tour Packages --}}
-    <a href="{{ route('bookings.index') }}?service_type=tour&month={{ $monthStr }}"
+    <a href="{{ route('bookings.index') }}?service_type=tour&{{ $mq }}"
        class="bk-cat cat-tour {{ str_contains(strtolower($activeCat),'tour') ? 'active' : '' }}">
       <span class="bk-cat-emoji">🗺️</span>
       <span class="bk-cat-label">Tour Packages</span>
@@ -983,23 +1000,47 @@ tr.bk-row-selected > td { background:#EEF2FF !important; }
     </a>
   </div>
 
-  {{-- ── Filters (single line) ── --}}
+  {{-- ── Filters ── --}}
   @php
     $activeFilters = collect(['status','payment_status','service_date_from','service_date_to','has_due','staff_id','service_type','search'])->filter(fn($k)=>request($k))->count();
     $isCurrentMonth = $monthStr === now()->format('Y-m');
-    $prevMonthUrl = route('bookings.index') . '?' . http_build_query(array_merge(request()->except('month'), ['month' => $prevMonthStr]));
-    $nextMonthUrl = route('bookings.index') . '?' . http_build_query(array_merge(request()->except('month'), ['month' => $nextMonthStr]));
-    $todayMonthUrl = route('bookings.index') . '?' . http_build_query(array_merge(request()->except('month'), ['month' => now()->format('Y-m')]));
-  @endphp
-  <div class="bk-filter" style="padding:14px 20px;">
-    <form method="GET" action="{{ route('bookings.index') }}">
-      {{-- service_type no longer has a visible dropdown (removed), but it's
-           still driven by the category tabs above — preserve it as a hidden
-           field so submitting other filters doesn't silently drop it. --}}
-      <input type="hidden" name="service_type" value="{{ request('service_type') }}">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    $qNoPage = fn(array $over = [], array $drop = []) => route('bookings.index') . '?' . http_build_query(array_merge(request()->except(array_merge(['page'], $drop)), $over));
+    $prevMonthUrl  = $qNoPage(['month' => $prevMonthStr]);
+    $nextMonthUrl  = $qNoPage(['month' => $nextMonthStr]);
+    $todayMonthUrl = $qNoPage(['month' => now()->format('Y-m')]);
+    $travelUrl     = $qNoPage(['date_by' => 'travel']);
+    $bookedUrl     = $qNoPage(['date_by' => 'booked']);
+    $monthLabel    = $selectedMonth->format('F Y');
 
-        {{-- Month navigator — defaults to the current month; arrows preserve every other active filter. --}}
+    // Removable chips for every active filter (month stays — it always applies).
+    $statusNames = ['not_started'=>'Not Started','confirmed'=>'Confirmed','in_progress'=>'Ongoing','completed'=>'Completed','cancelled'=>'Cancelled'];
+    $chips = [];
+    if (request('service_type'))   $chips[] = ['Type', ucfirst(request('service_type')), ['service_type']];
+    if (request('status'))         $chips[] = ['Status', $statusNames[request('status')] ?? request('status'), ['status']];
+    if (request('staff_id'))       $chips[] = ['Staff', optional($staffList->firstWhere('id', (int) request('staff_id')))->name ?? '#'.request('staff_id'), ['staff_id']];
+    if (request('service_date_from') || request('service_date_to')) {
+      $fromTxt = request('service_date_from') ? \Carbon\Carbon::parse(request('service_date_from'))->format('d M') : 'any';
+      $toTxt   = request('service_date_to')   ? \Carbon\Carbon::parse(request('service_date_to'))->format('d M')   : 'any';
+      $chips[] = ['Service date', "$fromTxt – $toTxt", ['service_date_from','service_date_to']];
+    }
+    if (request('has_due') !== null && request('has_due') !== '') $chips[] = ['Payment', request('has_due') == '1' ? 'Has due' : 'No due', ['has_due']];
+    if (request('payment_status')) $chips[] = ['Payment', ucwords(str_replace('_',' ',request('payment_status'))), ['payment_status']];
+    if (request('search'))         $chips[] = ['Search', '“'.request('search').'”', ['search']];
+  @endphp
+  <div class="bk-filter bkf">
+    <form method="GET" action="{{ route('bookings.index') }}">
+      {{-- Driven by the category tabs / stat cards above; kept so Apply doesn't drop them. --}}
+      <input type="hidden" name="service_type" value="{{ request('service_type') }}">
+      <input type="hidden" name="has_due" value="{{ request('has_due') }}">
+      <input type="hidden" name="date_by" value="{{ $dateBy }}">
+
+      {{-- Row 1: what the month means + which month --}}
+      <div class="bkf-period">
+        <div class="bkf-seg" role="group" aria-label="Month based on">
+          <a href="{{ $travelUrl }}" class="{{ $dateBy === 'travel' ? 'on' : '' }}" title="Trips that start in the selected month">✈️ Travelling in</a>
+          <a href="{{ $bookedUrl }}" class="{{ $dateBy === 'booked' ? 'on' : '' }}" title="Bookings made (created) in the selected month">🧾 Booked in</a>
+        </div>
+
         <div class="bk-month-nav" role="group" aria-label="Select month">
           <a href="{{ $prevMonthUrl }}" class="bk-month-arrow" title="Previous month" aria-label="Previous month">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1010,48 +1051,79 @@ tr.bk-row-selected > td { background:#EEF2FF !important; }
           </a>
         </div>
         @unless($isCurrentMonth)
-          <a href="{{ $todayMonthUrl }}" class="btn btn-outline-primary btn-sm" style="white-space:nowrap;">This Month</a>
+          <a href="{{ $todayMonthUrl }}" class="btn btn-outline-primary btn-sm" style="white-space:nowrap;">This month</a>
         @endunless
 
-        <select name="status" class="form-select form-select-sm" style="width:130px;">
-          <option value="">All Status</option>
-          <option value="not_started"  {{ request('status')=='not_started'  ? 'selected':'' }}>Not Started</option>
-          <option value="confirmed"    {{ request('status')=='confirmed'    ? 'selected':'' }}>Confirmed</option>
-          <option value="in_progress"  {{ request('status')=='in_progress'  ? 'selected':'' }}>Ongoing</option>
-          <option value="completed"    {{ request('status')=='completed'    ? 'selected':'' }}>Completed</option>
-          <option value="cancelled"    {{ request('status')=='cancelled'    ? 'selected':'' }}>Cancelled</option>
-        </select>
+        <div class="bkf-hint">
+          @if($dateBy === 'travel')
+            Showing bookings whose <strong>trip starts</strong> in <strong>{{ $monthLabel }}</strong>
+            <span>(stay/tour check-in, cab pickup, boat ride date)</span>
+          @else
+            Showing bookings <strong>made</strong> in <strong>{{ $monthLabel }}</strong>
+            <span>(booking date, whatever the travel date)</span>
+          @endif
+        </div>
+      </div>
+
+      {{-- Row 2: labelled filters --}}
+      <div class="bkf-fields">
+        <div class="bkf-field" style="width:150px;">
+          <label for="bkfStatus">Status</label>
+          <select id="bkfStatus" name="status" class="form-select form-select-sm">
+            <option value="">All statuses</option>
+            @foreach($statusNames as $val => $name)
+              <option value="{{ $val }}" {{ request('status')==$val ? 'selected':'' }}>{{ $name }}</option>
+            @endforeach
+          </select>
+        </div>
 
         @if(auth('admin')->user()->hasAnyRole(['Super Admin','Admin','Manager']))
-        <select name="staff_id" class="form-select form-select-sm" style="width:130px;">
-          <option value="">All Staff</option>
-          @foreach($staffList as $staff)
-            <option value="{{ $staff->id }}" {{ request('staff_id')==$staff->id ? 'selected':'' }}>{{ $staff->name }}</option>
-          @endforeach
-        </select>
+        <div class="bkf-field" style="width:160px;">
+          <label for="bkfStaff">Created by</label>
+          <select id="bkfStaff" name="staff_id" class="form-select form-select-sm">
+            <option value="">All staff</option>
+            @foreach($staffList as $staff)
+              <option value="{{ $staff->id }}" {{ request('staff_id')==$staff->id ? 'selected':'' }}>{{ $staff->name }}</option>
+            @endforeach
+          </select>
+        </div>
         @endif
 
-        <div class="input-group input-group-sm" style="width:220px;">
-          <input type="date" name="service_date_from" class="form-control" value="{{ request('service_date_from') }}" placeholder="From">
-          <span class="input-group-text" style="padding:0 6px;">–</span>
-          <input type="date" name="service_date_to" class="form-control" value="{{ request('service_date_to') }}" placeholder="To">
+        <div class="bkf-field" style="width:270px;">
+          <label>Service date <span class="bkf-opt">(from – to, optional)</span></label>
+          <div class="input-group input-group-sm">
+            <input type="date" name="service_date_from" class="form-control" value="{{ request('service_date_from') }}" aria-label="Service date from">
+            <span class="input-group-text" style="padding:0 6px;">to</span>
+            <input type="date" name="service_date_to" class="form-control" value="{{ request('service_date_to') }}" aria-label="Service date to">
+          </div>
         </div>
 
-        <div class="input-group input-group-sm" style="flex:1;min-width:180px;max-width:260px;">
-          <input type="text" name="search" class="form-control" placeholder="Search name, booking…" value="{{ request('search') }}">
+        <div class="bkf-field" style="flex:1;min-width:200px;max-width:300px;">
+          <label for="bkfSearch">Search</label>
+          <input id="bkfSearch" type="text" name="search" class="form-control form-control-sm" placeholder="Guest name, phone or booking no." value="{{ request('search') }}">
         </div>
 
-        <button type="submit" class="btn btn-primary btn-sm px-3" style="white-space:nowrap;">
-          <i data-feather="search" style="width:13px;height:13px;"></i> Search
-        </button>
-
-        @if($activeFilters)
-          <a href="{{ route('bookings.index') }}" class="btn btn-outline-danger btn-sm px-3" title="Clear filters" style="white-space:nowrap;">
-            <i data-feather="x" style="width:13px;height:13px;"></i> Clear
-          </a>
-        @endif
-
+        <div class="bkf-actions">
+          <button type="submit" class="btn btn-primary btn-sm px-3">
+            <i data-feather="filter" style="width:13px;height:13px;"></i> Apply
+          </button>
+          @if($activeFilters)
+            <a href="{{ route('bookings.index') }}?{{ http_build_query(['month' => $monthStr, 'date_by' => $dateBy]) }}" class="btn btn-outline-danger btn-sm px-3" title="Remove all filters except the month">
+              <i data-feather="x" style="width:13px;height:13px;"></i> Clear all
+            </a>
+          @endif
+        </div>
       </div>
+
+      {{-- Row 3: active filter chips --}}
+      @if(count($chips))
+      <div class="bkf-chips">
+        <span class="bkf-chips-lbl">Filtered by:</span>
+        @foreach($chips as [$k, $v, $drop])
+          <a href="{{ $qNoPage([], $drop) }}" class="bkf-chip" title="Remove this filter">{{ $k }}: <strong>{{ $v }}</strong> <span aria-hidden="true">×</span></a>
+        @endforeach
+      </div>
+      @endif
     </form>
   </div>
 
@@ -1080,9 +1152,6 @@ tr.bk-row-selected > td { background:#EEF2FF !important; }
     {{-- ══ Bulk Actions Toolbar ══ --}}
     <div class="bk-bulk-bar" id="bkBulkBar">
       <span class="bk-bulk-count" id="bkBulkCount">0 selected</span>
-      <button class="bk-bulk-btn bkb-green" onclick="bkBulkAction('confirm')">
-        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Confirm
-      </button>
       <button class="bk-bulk-btn bkb-red" onclick="bkBulkAction('cancel')">
         <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Cancel
       </button>
@@ -1294,7 +1363,7 @@ tr.bk-row-selected > td { background:#EEF2FF !important; }
                           <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                           Edit
                         </a>
-                        <form action="{{ route('bookings.destroy', $booking->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete {{ $booking->booking_number }}?')">
+                        <form action="{{ route('bookings.destroy', $booking->id) }}" method="POST" style="display:inline;" data-confirm="Delete {{ $booking->booking_number }}?">
                           @csrf @method('DELETE')
                           <button type="submit" class="bk-exp-btn" style="background:#FEE2E2;color:#DC2626;border:none;cursor:pointer;">
                             <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
@@ -1639,13 +1708,36 @@ function bkBulkClear() {
 function bkBulkAction(action) {
   var ids = Array.from(document.querySelectorAll('.bk-row-cb:checked')).map(cb => cb.value);
   if (!ids.length) return;
-  if (!confirm(action === 'confirm' ? 'Confirm ' + ids.length + ' bookings?' : 'Cancel ' + ids.length + ' bookings?')) return;
-  // Submit to existing update-status route for each (simple approach)
+  var n = ids.length, word = n === 1 ? 'booking' : 'bookings';
+  // Cancelling needs a reason, same as cancelling a single booking.
+  Swal.fire({
+    icon: 'warning',
+    title: 'Cancel ' + n + ' ' + word + '?',
+    html: 'Completed or already-cancelled bookings are skipped.<br>Refunds are not recorded here; add them on each booking afterwards.',
+    input: 'textarea',
+    inputPlaceholder: 'Reason for cancelling (required)',
+    inputAttributes: { maxlength: 1000 },
+    inputValidator: function (v) { if (!v || !v.trim()) return 'Enter a reason for cancelling.'; },
+    showCancelButton: true,
+    confirmButtonText: 'Yes, cancel them',
+    cancelButtonText: 'No, keep them',
+    confirmButtonColor: '#DC2626',
+    cancelButtonColor: '#64748B',
+    reverseButtons: true,
+    focusCancel: true,
+  }).then(function (r) { if (r.isConfirmed) bkBulkSubmit(action, ids, r.value.trim()); });
+}
+function bkBulkSubmit(action, ids, reason) {
   var form = document.createElement('form');
   form.method = 'POST';
-  form.action = '{{ route("bookings.index") }}';
-  form.innerHTML = '@csrf<input name="_method" value="POST"><input name="bulk_action" value="' + action + '">' +
-    ids.map(id => '<input name="ids[]" value="' + id + '">').join('');
+  form.action = '{{ route("bookings.bulk-status") }}';
+  form.innerHTML = '@csrf<input type="hidden" name="bulk_action" value="' + action + '">' +
+    ids.map(function (id) { return '<input type="hidden" name="ids[]" value="' + parseInt(id, 10) + '">'; }).join('');
+  if (reason) {
+    var r = document.createElement('input');
+    r.type = 'hidden'; r.name = 'cancel_reason'; r.value = reason; // set as a value, not HTML, so quotes in the reason are safe
+    form.appendChild(r);
+  }
   document.body.appendChild(form);
   form.submit();
 }

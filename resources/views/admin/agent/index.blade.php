@@ -97,12 +97,6 @@
 <div class="ag-page">
 
 {{-- Flash --}}
-@if(session('success'))
-<div class="ag-alert ag-alert-ok"><i data-feather="check-circle" style="stroke:#10B981;"></i> {{ session('success') }}</div>
-@endif
-@if(session('error'))
-<div class="ag-alert ag-alert-err"><i data-feather="alert-circle" style="stroke:#EF4444;"></i> {{ session('error') }}</div>
-@endif
 
 {{-- Hero --}}
 <div class="ag-hero">

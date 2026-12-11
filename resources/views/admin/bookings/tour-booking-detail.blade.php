@@ -138,12 +138,6 @@
 
 <div class="tb-page">
 
-@if(session('success'))
-<div class="tb-alert-ok">✅ {{ session('success') }}</div>
-@endif
-@if(session('error'))
-<div class="tb-alert-err">❌ {{ session('error') }}</div>
-@endif
 {{-- ── Sticky top bar ── --}}
 <div style="background:#fff;border-bottom:1px solid #E5E7EB;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:54px;position:sticky;top:64px;z-index:99;gap:12px;margin-top:50px;">
   <div style="display:flex;align-items:center;gap:8px;font-size:.8rem;color:#6B7280;">
@@ -174,11 +168,6 @@
   </div>
 </div>
 
-@if(session('success'))
-<div style="background:#D1FAE5;border:1.5px solid #6EE7B7;color:#065F46;display:flex;align-items:center;gap:8px;padding:10px 24px;font-size:.82rem;font-weight:600;">
-  ✅ {{ session('success') }}
-</div>
-@endif
 @if($errors->any())
 <div style="background:#FEF2F2;border-left:4px solid #EF4444;color:#991B1B;padding:10px 24px;font-size:.82rem;">
   <strong>Please fix:</strong>
@@ -1050,7 +1039,11 @@ function tbApplyService(key){
 function tbSetService(key,on){
   var cost={hotel:'tb-exp-hotel',cab:'tb-exp-cab',boat:'tb-exp-boat',guide:'tb-exp-guide'}[key];
   var label={hotel:'hotel / stay',cab:'cab',boat:'boat ride',guide:'guide'}[key];
-  if(!on&&v(cost)>0&&!confirm('Remove the '+label+' from this booking?\n\nIts B2B cost of '+fmt(v(cost))+' will be taken out when you save. You can add it back before saving.'))return;
+  if(!on&&v(cost)>0&&!tbSetService.ok){
+    vkConfirm({title:'Remove the '+label+'?',text:'Its B2B cost of '+fmt(v(cost))+' will be taken out when you save. You can add it back before saving.',confirmText:'Yes, remove'})
+      .then(function(ok){ if(ok){ tbSetService.ok=true; try{ tbSetService(key,on); } finally { tbSetService.ok=false; } } });
+    return;
+  }
   document.getElementById('svc-'+key+'-flag').value=on?'1':'0';
   tbApplyService(key);
   if(on&&key==='hotel'&&!document.querySelector('#hotel-rows [id^="hotel-row-"]'))tbAddHotelRow();

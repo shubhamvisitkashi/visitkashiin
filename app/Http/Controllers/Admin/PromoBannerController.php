@@ -31,6 +31,13 @@ class PromoBannerController extends Controller
 
     public function update(Request $request, PromoBanner $promoBanner)
     {
+        $request->validate([
+            'image'      => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:4096',
+            'title'      => 'nullable|string|max:255',
+            'subtitle'   => 'nullable|string|max:500',
+            'link'       => 'nullable|string|max:500',
+            'sort_order' => 'nullable|integer|min:0',
+        ]);
         $data = $request->only(['title','subtitle','link','position','sort_order']);
         $data['is_active']  = $request->boolean('is_active', true);
         $data['sort_order'] = (int)($data['sort_order'] ?? 0);
@@ -44,7 +51,7 @@ class PromoBannerController extends Controller
             $data['image'] = $name;
         }
         $promoBanner->update($data);
-        return redirect()->route('promo-banners.index')->with('success','Updated.');
+        return redirect()->route('promo-banners.index')->with('success','Promo banner updated.');
     }
 
     public function destroy(PromoBanner $promoBanner)

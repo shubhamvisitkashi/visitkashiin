@@ -91,22 +91,6 @@
     </div>
 
     <script>
-        $(".status_update").change(function() {
-            var id = $(this).val();
-            $.get("{{ route('agent-service.show', '') }}/" + id, function(data) {
-
-                const Toast = Swal.mixin({
-                    toast: true,
-                    position: 'top-end',
-                    showConfirmButton: false,
-                    timer: 3000,
-                    timerProgressBar: true,
-                });
-                Toast.fire({
-                    icon: data.res,
-                    title: data.message,
-                });
-            });
-        });
+        $(".status_update").change(function() { vkToggle(this, "{{ route('agent-service.toggle', '') }}/" + this.value); });
     </script>
 @endsection

@@ -71,8 +71,6 @@
 
 <div class="si-page">
 
-@if(session('success'))<div class="si-alert si-alert-ok"><i data-feather="check-circle" style="width:18px;height:18px;flex-shrink:0;stroke:#10B981;"></i> {{ session('success') }}</div>@endif
-@if(session('error'))<div class="si-alert si-alert-err"><i data-feather="alert-circle" style="width:18px;height:18px;flex-shrink:0;stroke:#EF4444;"></i> {{ session('error') }}</div>@endif
 
 <div class="si-header">
     <div class="si-header-left">

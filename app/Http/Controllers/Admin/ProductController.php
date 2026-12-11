@@ -148,7 +148,7 @@ class ProductController extends Controller
     {
         Product::destroy($id);
         cache()->forget('home_products'); cache()->forget('home_search_list'); cache()->forget('home_service_images');
-        return redirect()->route('product.index')->with('error', 'Product deleted successfully !!');
+        return redirect()->route('product.index')->with('success', 'Product deleted.');
     }
 
     public function statusUpdate($id)

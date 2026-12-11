@@ -101,17 +101,19 @@ Route::group(['prefix' => 'admin'], function () {
 
             // Category
             Route::resource('category', 'CategoryController');
+            Route::post('category/{category}', 'CategoryController@show')->name('category.toggle'); // status toggle (POST only)
             Route::get('get-subcategory/{categoryId}', 'CategoryController@getSubCategory')->name('getSubCategory');
-            Route::get('update-on-home-status/{categoryId}', 'CategoryController@updateOnHomeStatus')->name('admin.update.on.home.status');
-            Route::get('update-show-price-status/{categoryId}', 'CategoryController@updateShowPriceStatus')->name('admin.update.show.price.status');
+            Route::post('update-on-home-status/{categoryId}', 'CategoryController@updateOnHomeStatus')->name('admin.update.on.home.status');
+            Route::post('update-show-price-status/{categoryId}', 'CategoryController@updateShowPriceStatus')->name('admin.update.show.price.status');
 
             // Sub Category
             Route::resource('sub-category', 'SubCategoryController');
+            Route::post('sub-category/{sub_category}', 'SubCategoryController@show')->name('sub-category.toggle'); // status toggle (POST only)
 
             // Product
             Route::resource('product', 'ProductController');
-            Route::get('product-status-update/{id}', 'ProductController@statusUpdate')->name('product.statusUpdate');
-            Route::get('product-on-home-status-update/{id}', 'ProductController@statusOnHomeUpdate')->name('admin.product.on.home.status.update');
+            Route::post('product-status-update/{id}', 'ProductController@statusUpdate')->name('product.statusUpdate');
+            Route::post('product-on-home-status-update/{id}', 'ProductController@statusOnHomeUpdate')->name('admin.product.on.home.status.update');
 
             //Vendor (removed - page disabled)
             // Route::resource('vendor', 'VendorController');
@@ -161,6 +163,7 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('bookings/{id}/add-payment', 'BookingController@addPayment')->name('bookings.add-payment');
             Route::put('bookings/{bookingId}/payments/{paymentId}', 'BookingController@updatePayment')->name('bookings.update-payment');
             Route::delete('bookings/{bookingId}/payments/{paymentId}', 'BookingController@deletePayment')->name('bookings.delete-payment');
+            Route::post('bookings/bulk-status', 'BookingController@bulkStatus')->name('bookings.bulk-status');
             Route::post('bookings/{id}/update-status', 'BookingController@updateStatus')->name('bookings.update-status');
             Route::post('bookings/{id}/assign-service', 'BookingController@assignService')->name('bookings.assign-service');
             Route::post('bookings/{id}/add-service', 'BookingController@addService')->name('bookings.add-service');
@@ -227,7 +230,7 @@ Route::group(['prefix' => 'admin'], function () {
 
             // Package
             Route::resource('package', 'PackageController');
-            Route::get('package-status-update/{id}', 'PackageController@statusUpdate')->name('package.statusUpdate');
+            Route::post('package-status-update/{id}', 'PackageController@statusUpdate')->name('package.statusUpdate');
 
             //Enquiry
             Route::delete('enquiries/bulk-delete', 'EnquiryController@bulkDestroy')->name('enquiry.bulk-delete');
@@ -256,16 +259,20 @@ Route::group(['prefix' => 'admin'], function () {
 
             //Agent Service
             Route::resource('agent-service', 'AgentServiceController')->except('create');
+            Route::post('agent-service/{agent_service}', 'AgentServiceController@show')->name('agent-service.toggle'); // status toggle (POST only)
 
             //Agent
             Route::resource('agent', 'AgentController');
+            Route::post('agent/{agent}', 'AgentController@show')->name('agent.toggle'); // status toggle (POST only)
             Route::post('get-city','AgentController@getCity')->name('get.city');
 
             //Vendor Service
             Route::resource('vendor-service', VendorServiceController::class)->except('create');
+            Route::post('vendor-service/{vendor_service}', 'VendorServiceController@show')->name('vendor-service.toggle'); // status toggle (POST only)
 
             //Lead Source
             Route::resource('lead-source', LeadSourceController::class);
+            Route::post('lead-source/{lead_source}', 'LeadSourceController@show')->name('lead-source.toggle'); // status toggle (POST only)
 
             //Boatmen
             Route::resource('boatmen', 'BoatmanController')->except(['create','show','edit']);
@@ -273,9 +280,11 @@ Route::group(['prefix' => 'admin'], function () {
 
             //Boat Type
             Route::resource('boat-type', BoatTypeController::class)->except('create');
+            Route::post('boat-type/{boat_type}', 'BoatTypeController@show')->name('boat-type.toggle'); // status toggle (POST only)
 
             //Boat
             Route::resource('boat', BoatController::class);
+            Route::post('boat/{boat}', 'BoatController@show')->name('boat.toggle'); // status toggle (POST only)
 
             //Boat Booking
             Route::resource('boat-booking', BoatBookingController::class);

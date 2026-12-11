@@ -347,8 +347,8 @@ class TourBookingController extends Controller
     {
         return [
             'guest_name'      => 'required|string|max:255',
-            'phone'           => 'required|string|max:20',
-            'alt_phone'       => 'nullable|string|max:20',
+            'phone'           => 'required|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
+            'alt_phone'       => 'nullable|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
             'email'           => 'nullable|email|max:255',
             'country'         => 'nullable|string|max:100',
             'state'           => 'nullable|string|max:100',
@@ -701,11 +701,12 @@ class TourBookingController extends Controller
     /** Show printable confirmation page */
     public function confirmation($id)
     {
-        $booking = Booking::with(['lead', 'quotation.items', 'payments'])
+        $booking = Booking::with(['lead.leadSource', 'quotation.items', 'payments'])
             ->withSum('payments', 'amount')
             ->findOrFail($id);
+        $doc = \App\Support\TourConfirmation::build($booking);
 
-        return view('admin.bookings.tour-confirmation', compact('booking'), [
+        return view('admin.bookings.tour-confirmation', compact('booking', 'doc'), [
             'page_title' => 'Tour Booking Confirmation',
         ]);
     }
@@ -713,11 +714,12 @@ class TourBookingController extends Controller
     /** Download PDF confirmation */
     public function downloadPdf($id)
     {
-        $booking = Booking::with(['lead', 'quotation.items', 'payments'])
+        $booking = Booking::with(['lead.leadSource', 'quotation.items', 'payments'])
             ->withSum('payments', 'amount')
             ->findOrFail($id);
+        $doc = \App\Support\TourConfirmation::build($booking);
 
-        $pdf = \PDF::loadView('admin.bookings.tour-confirmation-pdf', compact('booking'));
+        $pdf = \PDF::loadView('admin.bookings.tour-confirmation-pdf', compact('booking', 'doc'));
         $pdf->getDomPDF()->getOptions()->setIsRemoteEnabled(true);
 
         $filename = 'Tour-Booking-' . ($booking->booking_number ?? $id) . '.pdf';

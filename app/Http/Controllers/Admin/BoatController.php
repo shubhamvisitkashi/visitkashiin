@@ -58,6 +58,7 @@ class BoatController extends Controller
     }
 
     public function show($id) {
+        abort_unless(request()->isMethod('post'), 405); // status toggle: POST + CSRF only
         $boat   = Boat::where('id', $id)->firstOrFail();
         if($boat->is_active == "1"){
             $boat->is_active = "0";

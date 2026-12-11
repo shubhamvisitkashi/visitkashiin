@@ -409,7 +409,7 @@
               <div class="pmt-method">{{ ucwords(str_replace('_',' ',$pmt->payment_method)) }}</div>
             </div>
             <form action="{{ route('cab-bookings.delete-payment', [$booking->id, $pmt->id]) }}" method="POST"
-                  onsubmit="return confirm('Remove this payment?')">
+                  data-confirm="Remove this payment?">
               @csrf @method('DELETE')
               <button type="submit" class="pmt-del">✕</button>
             </form>

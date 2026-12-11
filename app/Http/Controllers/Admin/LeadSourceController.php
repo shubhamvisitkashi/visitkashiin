@@ -23,7 +23,8 @@ class LeadSourceController extends Controller
 
     public function store(Request $request){
         $request->validate([
-            'name'  =>  'required'
+            'name'  =>  'required',
+            'phone' => 'nullable|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
         ]);
 
         $lead_source = new LeadSource;
@@ -35,6 +36,7 @@ class LeadSourceController extends Controller
     }
 
     public function show(LeadSource $leadSource) {
+        abort_unless(request()->isMethod('post'), 405); // status toggle: POST + CSRF only
         if($leadSource->is_active == "1"){
             $leadSource->is_active = "0";
             $res = "error";
@@ -63,7 +65,8 @@ class LeadSourceController extends Controller
 
     public function update(Request $request, LeadSource $leadSource){
         $request->validate([
-            'name'  =>  'required'
+            'name'  =>  'required',
+            'phone' => 'nullable|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
         ]);
 
         $leadSource->name  = $request->name;
@@ -76,7 +79,7 @@ class LeadSourceController extends Controller
     public function destroy(LeadSource $leadSource) {
         $leadSource->delete();
 
-        return redirect()->route('lead-source.index')->with('error','Lead Source Deleted Successfully!');
+        return redirect()->route('lead-source.index')->with('success', 'Lead source deleted.');
     }
 
 }

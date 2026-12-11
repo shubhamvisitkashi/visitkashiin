@@ -134,8 +134,8 @@ class DirectBookingController extends Controller
             $validated = $request->validate([
                 // Customer Information (Required)
                 'guest_name'        => 'required|string|max:255',
-                'phone'             => 'required|string|max:20',
-                'alt_phone'         => 'nullable|string|max:20',
+                'phone'             => 'required|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
+                'alt_phone'         => 'nullable|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
                 'email'             => 'nullable|email|max:255',
                 'address'           => 'nullable|string',
                 'is_gst_invoice'    => 'nullable|in:0,1',
@@ -149,7 +149,7 @@ class DirectBookingController extends Controller
 
                 // Stay-specific (optional — only sent by Stay form)
                 'booking_start_date' => 'nullable|date',
-                'booking_end_date'   => 'nullable|date',
+                'booking_end_date'   => 'nullable|date' . ($request->filled('booking_start_date') ? '|after_or_equal:booking_start_date' : ''),
                 'checkin_time'       => 'nullable|string|max:10',
                 'checkout_time'      => 'nullable|string|max:10',
 
@@ -207,6 +207,11 @@ class DirectBookingController extends Controller
             $gstAmount     = $gstRate > 0 ? round(($taxableAmount * $gstRate) / 100, 2) : 0;
 
             $totalAmount = $amountAfterDiscount + $gstAmount;
+
+            if ((float)($validated['advance_paid'] ?? 0) > $totalAmount) {
+                DB::rollBack();
+                return back()->withInput()->withErrors(['advance_paid' => 'Advance ₹' . number_format((float) $validated['advance_paid']) . ' is more than the booking total of ₹' . number_format($totalAmount) . '.']);
+            }
 
             // STEP 1: Auto-create Lead (background)
             $lead = Lead::create([

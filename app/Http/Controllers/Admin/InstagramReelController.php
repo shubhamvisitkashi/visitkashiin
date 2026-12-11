@@ -26,7 +26,9 @@ class InstagramReelController extends Controller
             'reel_url'   => 'required|url|max:500',
             'sort_order' => 'nullable|integer',
             'status'     => 'required|in:active,inactive',
+            'thumbnail'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
+        unset($data['thumbnail']);
 
         if ($request->hasFile('thumbnail')) {
             $path = $request->file('thumbnail')->store('instagram_thumbs', 'public');
@@ -46,7 +48,9 @@ class InstagramReelController extends Controller
             'reel_url'   => 'required|url|max:500',
             'sort_order' => 'nullable|integer',
             'status'     => 'required|in:active,inactive',
+            'thumbnail'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
+        unset($data['thumbnail']);
 
         if ($request->hasFile('thumbnail')) {
             if ($instagramReel->thumbnail) Storage::disk('public')->delete($instagramReel->thumbnail);

@@ -34,6 +34,7 @@ class VendorServiceController extends Controller
     }
 
     public function show(VendorService $vendorService) {
+        abort_unless(request()->isMethod('post'), 405); // status toggle: POST + CSRF only
         if($vendorService->is_active == "1"){
             $vendorService->is_active = "0";
             $res = "error";
@@ -74,7 +75,7 @@ class VendorServiceController extends Controller
     public function destroy(VendorService $vendorService) {
         $vendorService->delete();
 
-        return redirect()->route('vendor-service.index')->with('error','Vendor Service Deleted Successfully!');
+        return redirect()->route('vendor-service.index')->with('success', 'Vendor service deleted.');
     }
 
 }

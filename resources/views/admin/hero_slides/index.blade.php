@@ -68,9 +68,6 @@
 
 <div class="hs-page">
 
-@if(session('success'))
-<div class="hs-alert hs-alert-ok"><i data-feather="check-circle" style="width:18px;height:18px;flex-shrink:0;stroke:#10B981;"></i> {{ session('success') }}</div>
-@endif
 
 {{-- Header --}}
 <div class="hs-header">
@@ -131,7 +128,7 @@
                         <form action="{{ route('hero-slides.destroy', $slide->id) }}" method="POST" id="hsdel_{{ $slide->id }}" style="display:contents;">
                             @csrf @method('DELETE')
                             <button type="button" class="hs-act hs-act-del" title="Delete"
-                                onclick="if(confirm('Delete slide \'{{ addslashes($slide->title) }}\'?')) document.getElementById('hsdel_{{ $slide->id }}').submit()">
+                                data-confirm="Delete slide '{{ $slide->title }}'?" data-confirm-submit="hsdel_{{ $slide->id }}">
                                 <i data-feather="trash-2"></i>
                             </button>
                         </form>

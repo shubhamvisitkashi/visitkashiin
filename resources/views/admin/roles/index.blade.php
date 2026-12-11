@@ -61,11 +61,6 @@
 
 <div class="rl-page">
 
-  @if(session('success'))
-  <div class="rl-alert">
-    <i data-feather="check-circle"></i> {{ session('success') }}
-  </div>
-  @endif
 
   <div class="rl-header">
     <div class="rl-header-left">
@@ -97,7 +92,7 @@
             @can('role-delete')
             <form action="{{ route('roles.destroy', $role->id) }}" method="POST" id="rdel_{{ $role->id }}" style="display:none;">@csrf @method('DELETE')</form>
             <button type="button" class="rl-btn rl-btn-del" title="Delete"
-              onclick="if(confirm('Delete role: {{ addslashes($role->name) }}?')) document.getElementById('rdel_{{ $role->id }}').submit()">
+              data-confirm="Delete role: {{ $role->name }}?" data-confirm-submit="rdel_{{ $role->id }}">
               <i data-feather="trash-2"></i>
             </button>
             @endcan

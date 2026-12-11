@@ -39,6 +39,7 @@ class AgentServiceController extends Controller
     }
 
     public function show(AgentService $agentService) {
+        abort_unless(request()->isMethod('post'), 405); // status toggle: POST + CSRF only
         if($agentService->is_active == "1"){
             $agentService->is_active = "0";
             $res = "error";
@@ -79,6 +80,6 @@ class AgentServiceController extends Controller
     public function destroy(AgentService $agentService) {
         $agentService->delete();
 
-        return back()->with('error','Agent Service Deleted Successfully!');
+        return back()->with('success', 'Agent service deleted.');
     }
 }

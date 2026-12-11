@@ -138,12 +138,6 @@
 
 <div class="vs-page">
 
-@if(session('success'))
-<div class="vs-alert vs-alert-success"><i data-feather="check-circle" style="width:18px;height:18px;flex-shrink:0;"></i> {{ session('success') }}</div>
-@endif
-@if(session('error'))
-<div class="vs-alert vs-alert-error"><i data-feather="alert-circle" style="width:18px;height:18px;flex-shrink:0;"></i> {{ session('error') }}</div>
-@endif
 
 {{-- Header --}}
 <div class="vs-header">

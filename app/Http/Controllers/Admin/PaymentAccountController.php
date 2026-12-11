@@ -114,7 +114,7 @@ class PaymentAccountController extends Controller
     {
         $account = PaymentAccount::findOrFail($id);
 
-        $resetTo = $request->input('reset_to', 'initial'); // 'initial' or 'zero'
+        $resetTo = $request->validate(['reset_to' => 'nullable|in:initial,zero'])['reset_to'] ?? 'initial';
 
         if ($resetTo === 'zero') {
             $account->current_balance = 0;

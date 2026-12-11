@@ -135,18 +135,6 @@
 
 <div class="re-page">
 
-@if(session('success'))
-<div class="re-alert re-alert-ok">
-    <i data-feather="check-circle" style="width:18px;height:18px;flex-shrink:0;stroke:#10B981;"></i>
-    {{ session('success') }}
-</div>
-@endif
-@if(session('error'))
-<div class="re-alert re-alert-err">
-    <i data-feather="alert-circle" style="width:18px;height:18px;flex-shrink:0;stroke:#EF4444;"></i>
-    {{ session('error') }}
-</div>
-@endif
 
 {{-- Hero --}}
 <div class="re-hero">

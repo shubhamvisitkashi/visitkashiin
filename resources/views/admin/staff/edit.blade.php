@@ -59,11 +59,6 @@
 
 <div class="sf-form-page">
 
-  @if(session('success'))
-  <div style="display:flex;align-items:center;gap:10px;background:#ECFDF5;border:1.5px solid #6EE7B7;border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:.88rem;font-weight:600;color:#065F46;">
-    <i data-feather="check-circle" style="width:18px;height:18px;flex-shrink:0;"></i>{{ session('success') }}
-  </div>
-  @endif
 
   {{-- Hero --}}
   <div class="sf-form-hero">

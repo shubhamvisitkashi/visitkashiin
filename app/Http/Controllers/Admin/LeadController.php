@@ -114,7 +114,7 @@ class LeadController extends Controller
     public function store(Request $request){
         $this->validate($request,[
             'guest_name' => 'required',
-            'contact'    => 'required',
+            'contact'    => ['required', 'string', 'max:20', 'regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/'],
             'enquiry_date' => 'required',
         ]);
 
@@ -224,7 +224,7 @@ class LeadController extends Controller
     public function update(Request $request, $id){
         $this->validate($request,[
             'guest_name'    => 'required',
-            'contact'       => 'required',
+            'contact'       => ['required', 'string', 'max:20', 'regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/'],
             'enquiry_date'  => 'required',
 
         ]);
@@ -317,7 +317,7 @@ class LeadController extends Controller
     {
         $request->validate([
             'name'  => 'required',
-            'phone' => 'required|unique:lead_sources,phone|string|max:20'
+            'phone' => 'required|unique:lead_sources,phone|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/'
         ]);
         $data = new LeadSource;
         $data->name = $request->name;
@@ -360,38 +360,89 @@ class LeadController extends Controller
 
     public function paymentStatus(Request $request, $id)
     {
-        $lead = Lead::where('id',$id)->first();
-        $lead->booking_status = $request->booking_status;
-        $lead->payment_status = $request->payment_status;
-        $lead->total_amount = $request->total_amount;
-        $lead->total_expense = $request->total_expense;
-        $lead->save();
+        $lead = Lead::findOrFail($id);
 
-        $lead_payment_ids = LeadPayment::where('lead_id',$lead->id)->pluck('id')->toArray();
+        $request->validate([
+            'booking_status'  => 'nullable|in:pending,quatation,follow up,confirm,complete,cancel',
+            'payment_status'  => 'nullable|in:not paid,paid,due',
+            'total_amount'    => 'nullable|numeric|min:0|max:99999999',
+            'total_expense'   => 'nullable|numeric|min:0|max:99999999',
+            'ids'             => 'nullable|array',
+            'ids.*'           => 'nullable|integer',
+            'payment_date'    => 'nullable|array',
+            'payment_date.*'  => 'nullable|date',
+            'payment_mode'    => 'nullable|array',
+            'payment_mode.*'  => 'nullable|in:online,cash',
+            'paid_amount'     => 'nullable|array',
+            'paid_amount.*'   => 'nullable|numeric|min:1|max:99999999',
+            'remark'          => 'nullable|array',
+            'remark.*'        => 'nullable|string|max:255',
+        ]);
 
-        $delete_ids = array_diff($lead_payment_ids,$request->ids??[]);
-        LeadPayment::whereIn('id',$delete_ids)->delete();
-
-        foreach($request->payment_date as $key=>$payment_date){
-            if(isset($request->ids[$key])){
-                $edit_id = $request->ids[$key];
-            }else{
-                $edit_id = null;
+        // Build the list of payment rows. A row left completely blank (the empty
+        // "add payment" row) is ignored; a half-filled row is an error.
+        $rows = [];
+        $rowErrors = [];
+        foreach ((array) $request->input('payment_date', []) as $key => $date) {
+            $amount = $request->input("paid_amount.$key");
+            $hasDate = filled($date);
+            $hasAmount = filled($amount);
+            if (!$hasDate && !$hasAmount) {
+                continue;
             }
-            $payment = LeadPayment::where('id',$edit_id)->first();
-            if(!$payment){
-                $payment = new LeadPayment;
-                $payment->added_by      = Auth::guard('admin')->user()->id;
-            }
-            $payment->lead_id       = $lead->id;
-            $payment->payment_mode  = $request->payment_mode[$key];
-            $payment->payment_date  = $payment_date;
-            $payment->paid_amount   = $request->paid_amount[$key];
-            $payment->remark        = $request->remark[$key];
-            $payment->save();
+            $rowNo = count($rows) + count($rowErrors) + 1;
+            if (!$hasDate)   { $rowErrors["payment_date.$key"] = "Payment row $rowNo: enter the payment date."; continue; }
+            if (!$hasAmount) { $rowErrors["paid_amount.$key"]  = "Payment row $rowNo: enter the amount paid."; continue; }
+            $rows[] = [
+                'id'      => $request->input("ids.$key") ?: null,
+                'date'    => $date,
+                'mode'    => $request->input("payment_mode.$key") ?: 'online',
+                'amount'  => (float) $amount,
+                'remark'  => $request->input("remark.$key"),
+            ];
         }
 
-        return redirect()->route('lead.show', $lead->id)->with('success', 'Payment Status Updated Successfully!');
+        $total    = (float) $request->input('total_amount', 0);
+        $paidSum  = array_sum(array_column($rows, 'amount'));
+        if ($total > 0 && $paidSum > $total) {
+            $rowErrors['paid_amount'] = 'Payments add up to ₹' . number_format($paidSum) . ', which is more than the total amount of ₹' . number_format($total) . '.';
+        }
+        if ($rowErrors) {
+            return back()->withInput()->withErrors($rowErrors);
+        }
+
+        $removed = 0;
+        DB::transaction(function () use ($lead, $request, $rows, &$removed) {
+            $lead->booking_status = $request->booking_status ?: $lead->booking_status;
+            $lead->payment_status = $request->payment_status;
+            $lead->total_amount   = $request->total_amount;
+            $lead->total_expense  = $request->total_expense;
+            $lead->save();
+
+            // Rows the user removed on screen are deleted; only this lead's own payments are touched.
+            $keepIds = array_filter(array_column($rows, 'id'));
+            $removed = LeadPayment::where('lead_id', $lead->id)->whereNotIn('id', $keepIds ?: [0])->delete();
+
+            foreach ($rows as $row) {
+                $payment = $row['id'] ? LeadPayment::where('lead_id', $lead->id)->find($row['id']) : null;
+                if (!$payment) {
+                    $payment = new LeadPayment;
+                    $payment->added_by = Auth::guard('admin')->user()->id;
+                }
+                $payment->lead_id      = $lead->id;
+                $payment->payment_mode = $row['mode'];
+                $payment->payment_date = $row['date'];
+                $payment->paid_amount  = $row['amount'];
+                $payment->remark       = $row['remark'];
+                $payment->save();
+            }
+        });
+
+        $msg = 'Payment details saved (' . count($rows) . ' ' . \Illuminate\Support\Str::plural('payment', count($rows)) . ')';
+        if ($removed) {
+            $msg .= ', ' . $removed . ' removed';
+        }
+        return redirect()->route('lead.show', $lead->id)->with('success', $msg . '.');
     }
 
     public function invoice($id)

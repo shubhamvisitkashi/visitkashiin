@@ -63,9 +63,6 @@
 
 <div class="sc-page">
 
-@if(session('success'))
-<div class="sc-alert"><i data-feather="check-circle" style="width:18px;height:18px;flex-shrink:0;stroke:#10B981;"></i> {{ session('success') }}</div>
-@endif
 
 <div class="sc-header">
     <div class="sc-header-left">
@@ -120,7 +117,7 @@
                                     </a>
                                     @endcan
                                     @can('sub_category-delete')
-                                    <form action="{{ route('sub-category.destroy', $data->id) }}" method="POST" style="display:contents;" onsubmit="return confirm('Delete {{ addslashes($data->name) }}?')">
+                                    <form action="{{ route('sub-category.destroy', $data->id) }}" method="POST" style="display:contents;" data-confirm="Delete {{ $data->name }}?">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="sc-act sc-act-del" title="Delete"><i data-feather="trash-2"></i></button>
                                     </form>
@@ -198,11 +195,7 @@
 </div>
 
 <script>
-$(".status_update").change(function(){
-    $.get("{{ route('sub-category.show','') }}/"+$(this).val(),function(d){
-        Swal.mixin({toast:true,position:'top-end',showConfirmButton:false,timer:3000,timerProgressBar:true}).fire({icon:d.res,title:d.message});
-    });
-});
+$(".status_update").change(function(){ vkToggle(this, "{{ route('sub-category.toggle','') }}/" + this.value, { offConfirm: 'Hide this sub-category from the website?' }); });
 document.addEventListener('DOMContentLoaded',function(){feather.replace();});
 </script>
 @endsection

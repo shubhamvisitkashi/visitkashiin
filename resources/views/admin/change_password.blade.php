@@ -99,12 +99,6 @@
 
 <div class="prof-page">
 
-  @if(session('success'))
-  <div class="prof-alert-success">
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-    {{ session('success') }}
-  </div>
-  @endif
 
   {{-- Hero --}}
   <div class="prof-hero">
@@ -330,7 +324,8 @@
               @endif
               {{-- Inline reset form (shown for both cases; hidden by default if has password) --}}
               <div class="spl-reset-form" id="srf_{{ $staff->id }}" style="{{ $staff->plain_password ? 'display:none;' : '' }}">
-                <form action="{{ route('staff.reset.password', $staff->id) }}" method="POST" class="spl-reset-inner">
+                <form action="{{ route('staff.reset.password', $staff->id) }}" method="POST" class="spl-reset-inner"
+                      data-confirm="Reset password for {{ $staff->name }}?" data-confirm-text="Their old password will stop working immediately. Share the new one with them." data-confirm-button="Yes, reset it">
                   @csrf
                   <input type="text" name="new_password" class="spl-reset-input"
                          placeholder="Set new password"

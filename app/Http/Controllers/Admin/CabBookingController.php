@@ -79,8 +79,8 @@ class CabBookingController extends Controller
     {
         $validated = $request->validate([
             'customer_name'      => 'required|string|max:255',
-            'customer_phone'     => 'required|string|max:20',
-            'customer_alt_phone' => 'nullable|string|max:20',
+            'customer_phone'     => 'required|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
+            'customer_alt_phone' => 'nullable|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
             'customer_email'     => 'nullable|email|max:255',
             'gst_number'         => 'nullable|string|max:20',
             'pickup_address'     => 'required|string',
@@ -88,14 +88,14 @@ class CabBookingController extends Controller
             'trip_type'          => 'required|string|max:255',
             'pickup_date'        => 'required|date',
             'pickup_time'        => 'required|string',
-            'return_date'        => 'nullable|date',
+            'return_date'        => 'nullable|date|after_or_equal:pickup_date',
             'total_days'         => 'required|integer|min:1',
             'total_km'              => 'nullable|numeric|min:0',
             'vehicle_id'            => 'nullable|exists:vehicles,id',
             'vehicle_name'          => 'required|string|max:255',
             'vehicle_number'        => 'nullable|string|max:20',
             'driver_name'           => 'nullable|string|max:100',
-            'driver_contact'        => 'nullable|string|max:20',
+            'driver_contact'        => 'nullable|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
             'seating_capacity'      => 'nullable|integer|min:1',
             'vehicle_count'         => 'nullable|integer|min:1',
             'no_of_adults'          => 'nullable|integer|min:0',
@@ -141,6 +141,10 @@ class CabBookingController extends Controller
             $discount      = (float)($validated['discount']     ?? 0);
             $totalAmount   = max(0, $subtotal - $discount);
             $advancePaid   = (float)($validated['advance_paid'] ?? 0);
+            if ($advancePaid > $totalAmount) {
+                DB::rollBack();
+                return back()->withInput()->withErrors(['advance_paid' => 'Advance ₹' . number_format($advancePaid) . ' is more than the booking total of ₹' . number_format($totalAmount) . '.']);
+            }
             $pendingAmount = max(0, $totalAmount - $advancePaid);
 
             $paymentStatus = 'unpaid';
@@ -265,8 +269,8 @@ class CabBookingController extends Controller
 
         $validated = $request->validate([
             'customer_name'      => 'required|string|max:255',
-            'customer_phone'     => 'required|string|max:20',
-            'customer_alt_phone' => 'nullable|string|max:20',
+            'customer_phone'     => 'required|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
+            'customer_alt_phone' => 'nullable|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
             'customer_email'     => 'nullable|email|max:255',
             'gst_number'         => 'nullable|string|max:20',
             'pickup_address'     => 'required|string',
@@ -274,14 +278,14 @@ class CabBookingController extends Controller
             'trip_type'          => 'required|string|max:255',
             'pickup_date'        => 'required|date',
             'pickup_time'        => 'required|string',
-            'return_date'        => 'nullable|date',
+            'return_date'        => 'nullable|date|after_or_equal:pickup_date',
             'total_days'         => 'required|integer|min:1',
             'total_km'           => 'nullable|numeric|min:0',
             'vehicle_id'         => 'nullable|exists:vehicles,id',
             'vehicle_name'       => 'required|string|max:255',
             'vehicle_number'     => 'nullable|string|max:20',
             'driver_name'        => 'nullable|string|max:100',
-            'driver_contact'     => 'nullable|string|max:20',
+            'driver_contact'     => 'nullable|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
             'seating_capacity'   => 'nullable|integer|min:1',
             'vehicle_count'      => 'nullable|integer|min:1',
             'no_of_adults'          => 'nullable|integer|min:0',
@@ -316,6 +320,9 @@ class CabBookingController extends Controller
         $discount      = (float)($validated['discount'] ?? 0);
         $totalAmount   = max(0, $subtotal - $discount);
         $paidTotal     = $booking->payments()->sum('amount');
+        if ($paidTotal > $totalAmount) {
+            return back()->withInput()->withErrors(['base_fare' => 'The new total ₹' . number_format($totalAmount) . ' is less than the ₹' . number_format($paidTotal) . ' already received. Adjust the fare or the payments first.']);
+        }
         $pendingAmount = max(0, $totalAmount - $paidTotal);
 
         $paymentStatus = 'unpaid';
@@ -357,6 +364,13 @@ class CabBookingController extends Controller
         ]);
 
         $isCash = $validated['payment_method'] === 'cash';
+
+        $due = max(0, (float) $booking->total_amount - (float) $booking->payments()->sum('amount'));
+        if ((float) $validated['amount'] > $due) {
+            return back()->withInput()->withErrors(['amount' => $due > 0
+                ? 'Amount ₹' . number_format($validated['amount']) . ' is more than the balance due of ₹' . number_format($due) . '.'
+                : 'This booking is already fully paid.']);
+        }
 
         CabBookingPayment::create([
             'cab_booking_id'     => $booking->id,

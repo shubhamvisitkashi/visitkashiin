@@ -63,8 +63,6 @@
 
 <div class="sv-page">
 
-@if(session('success'))<div class="sv-alert sv-alert-ok"><i data-feather="check-circle" style="width:18px;height:18px;flex-shrink:0;stroke:#10B981;"></i> {{ session('success') }}</div>@endif
-@if(session('error'))<div class="sv-alert sv-alert-err"><i data-feather="alert-circle" style="width:18px;height:18px;flex-shrink:0;stroke:#EF4444;"></i> {{ session('error') }}</div>@endif
 
 <div class="sv-header st">
     <div class="sv-header-left">

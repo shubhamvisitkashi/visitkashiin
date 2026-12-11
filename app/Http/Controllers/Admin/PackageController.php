@@ -152,7 +152,7 @@ class PackageController extends Controller
     public function destroy($id)
     {
         Package::destroy($id);
-        return redirect()->route('package.index')->with('error', 'Package deleted successfully !!');
+        return redirect()->route('package.index')->with('success', 'Package deleted.');
     }
 
     public function statusUpdate($id)

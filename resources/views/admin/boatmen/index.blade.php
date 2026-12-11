@@ -39,12 +39,6 @@
     <a href="{{ route('admin.dashboard') }}" class="bm-btn" style="background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.3);">← Dashboard</a>
   </div>
 
-  @if(session('success'))
-  <div class="bm-alert-ok">✅ {{ session('success') }}</div>
-  @endif
-  @if(session('error'))
-  <div class="bm-alert-err">❌ {{ session('error') }}</div>
-  @endif
 
   <div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start;">
 
@@ -151,7 +145,7 @@
                     ✏️ Edit
                   </button>
                   <form action="{{ route('boatmen.destroy', $bm->id) }}" method="POST" style="display:inline;"
-                        onsubmit="return confirm('Delete {{ addslashes($bm->name) }}?')">
+                        data-confirm="Delete {{ $bm->name }}?">
                     @csrf @method('DELETE')
                     <button type="submit" class="bm-btn bm-btn-danger" style="padding:5px 12px;font-size:.72rem;">🗑</button>
                   </form>

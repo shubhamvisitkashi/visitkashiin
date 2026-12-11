@@ -300,7 +300,7 @@ class BoatBookingController extends Controller
         $request->validate([
             'name'          => 'required|string|max:255',
             'email'         => 'nullable|email|max:255',
-            'phone'         => 'required|string|max:20',
+            'phone'         => 'required|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
             'no_of_person'  => 'required|integer|min:1',
             'boarding_ghat' => 'nullable|string|max:255',
             'drop_ghat'     => 'nullable|string|max:255',
@@ -398,7 +398,7 @@ class BoatBookingController extends Controller
             'event_type'       => 'required|in:Festival,Regular',
             'name'             => 'required|string|max:255',
             'email'            => 'nullable|email|max:255',
-            'phone'            => 'required|string|max:20',
+            'phone'            => 'required|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
             'adults'           => 'required|integer|min:1',
             'no_of_person'     => 'nullable|integer|min:1',
             'event_date'       => 'required|date',

@@ -21,7 +21,7 @@ class BookingController extends Controller
         $this->middleware('permission:booking-view', ['only' => ['show']]);
         $this->middleware('permission:booking-edit', ['only' => ['edit', 'update', 'addService', 'deleteService']]);
         $this->middleware('permission:booking-delete', ['only' => ['destroy', 'trash', 'restore', 'forceDelete']]);
-        $this->middleware('permission:booking-status-change', ['only' => ['updateStatus']]);
+        $this->middleware('permission:booking-status-change', ['only' => ['updateStatus', 'bulkStatus']]);
         $this->middleware('permission:payment-create', ['only' => ['addPayment']]);
         $this->middleware('permission:booking-assign-service', ['only' => ['assignService']]);
     }
@@ -45,10 +45,29 @@ class BookingController extends Controller
         $prevMonthStr = $selectedMonth->copy()->subMonth()->format('Y-m');
         $nextMonthStr = $selectedMonth->copy()->addMonth()->format('Y-m');
 
+        // What the month means: "travel" = the trip happens in that month (default),
+        // "booked" = the booking was made in that month.
+        $dateBy     = $request->input('date_by') === 'booked' ? 'booked' : 'travel';
+        $monthStart = $selectedMonth->copy()->startOfMonth();
+        $monthEnd   = $selectedMonth->copy()->endOfMonth();
+        // Stay / tour bookings: trip start lives on the lead.
+        $bkMonth = function ($q) use ($dateBy, $monthStart, $monthEnd) {
+            if ($dateBy === 'booked') {
+                $q->whereBetween('booking_date', [$monthStart->toDateString(), $monthEnd->toDateString()]);
+            } else {
+                $q->whereHas('lead', fn($l) => $l->whereBetween('booking_start_date', [$monthStart->toDateString(), $monthEnd->toDateString()]));
+            }
+        };
+        // Boat: ride date vs. created date.
+        $boatMonth = fn($q) => $q->whereBetween($dateBy === 'booked' ? 'created_at' : 'booking_date', [$monthStart, $monthEnd]);
+        // Cab: pickup date vs. created date.
+        $cabMonth  = fn($q) => $dateBy === 'booked'
+            ? $q->whereBetween('created_at', [$monthStart, $monthEnd])
+            : $q->whereBetween('pickup_date', [$monthStart->toDateString(), $monthEnd->toDateString()]);
+
         // Build base query without status filter (for statistics)
         $baseQuery = Booking::query()
-            ->whereYear('booking_date', $selectedMonth->year)
-            ->whereMonth('booking_date', $selectedMonth->month)
+            ->where($bkMonth)
             ->search($request->search)
             // Payment status filtering
             ->when($request->payment_status, fn($q, $paymentStatus) => $q->byPaymentStatus($paymentStatus))
@@ -99,8 +118,7 @@ class BookingController extends Controller
 
         // Build the full query with all filters (including status) for results
         $bookings = Booking::with(['lead', 'quotation', 'createdBy'])
-            ->whereYear('booking_date', $selectedMonth->year)
-            ->whereMonth('booking_date', $selectedMonth->month)
+            ->where($bkMonth)
             ->search($request->search)
             ->when($request->status, fn($q, $status) => $q->byStatus($status))
             // Payment status filtering
@@ -156,24 +174,22 @@ class BookingController extends Controller
 
         $recentBoatBookings = \App\Models\BoatBooking::with(['boat.boatType', 'createdBy'])
             ->withSum('payments', 'amount')
-            ->whereYear('booking_date', $selectedMonth->year)
-            ->whereMonth('booking_date', $selectedMonth->month)
+            ->where($boatMonth)
             ->when(!$isAdminUser, fn($q) => $q->where('created_by', $authId))
-            ->when($request->search, fn($q) => $q->where('name','like','%'.$request->search.'%')->orWhere('phone','like','%'.$request->search.'%')->orWhere('booking_id','like','%'.$request->search.'%'))
+            ->when($request->search, fn($q) => $q->where(fn($w) => $w->where('name','like','%'.$request->search.'%')->orWhere('phone','like','%'.$request->search.'%')->orWhere('booking_id','like','%'.$request->search.'%')))
             ->latest()
             ->limit(20)
             ->get();
 
         $recentCabBookings = \App\Models\CabBooking::with(['payments', 'createdBy'])
-            ->whereYear('pickup_date', $selectedMonth->year)
-            ->whereMonth('pickup_date', $selectedMonth->month)
+            ->where($cabMonth)
             ->when(!$isAdminUser, fn($q) => $q->where('created_by', $authId))
-            ->when($request->search, fn($q) => $q->where('customer_name','like','%'.$request->search.'%')->orWhere('customer_phone','like','%'.$request->search.'%')->orWhere('booking_number','like','%'.$request->search.'%'))
+            ->when($request->search, fn($q) => $q->where(fn($w) => $w->where('customer_name','like','%'.$request->search.'%')->orWhere('customer_phone','like','%'.$request->search.'%')->orWhere('booking_number','like','%'.$request->search.'%')))
             ->latest()
             ->limit(20)
             ->get();
 
-        return view('admin.bookings.index', compact('bookings', 'stats', 'staffList', 'serviceTypes', 'recentBoatBookings', 'recentCabBookings', 'selectedMonth', 'monthStr', 'prevMonthStr', 'nextMonthStr'), ['page_title' => 'Bookings']);
+        return view('admin.bookings.index', compact('bookings', 'stats', 'staffList', 'serviceTypes', 'recentBoatBookings', 'recentCabBookings', 'selectedMonth', 'monthStr', 'prevMonthStr', 'nextMonthStr', 'dateBy', 'bkMonth', 'boatMonth', 'cabMonth'), ['page_title' => 'Bookings']);
     }
 
     public function show($id)
@@ -269,8 +285,8 @@ class BookingController extends Controller
 
         $validated = $request->validate([
             'guest_name'         => 'required|string|max:255',
-            'contact'            => 'required|string|max:20',
-            'alt_phone'          => 'nullable|string|max:20',
+            'contact'            => 'required|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
+            'alt_phone'          => 'nullable|string|max:20|regex:/^\+?(?:[\s\-()]*[0-9]){10,15}[\s\-()]*$/',
             'email'              => 'nullable|email|max:255',
             'country'            => 'nullable|string|max:100',
             'pax'                => 'nullable|string|max:20',
@@ -278,7 +294,7 @@ class BookingController extends Controller
             'short_plan'         => 'nullable|string',
             'booking_date'       => 'required|date',
             'booking_start_date' => 'nullable|date',
-            'booking_end_date'   => 'nullable|date',
+            'booking_end_date'   => 'nullable|date' . ($request->filled('booking_start_date') ? '|after_or_equal:booking_start_date' : ''),
             'booking_status'     => 'nullable|in:not_started,confirmed,in_progress,completed,cancelled',
             'discount'           => 'nullable|numeric|min:0',
             'vendor_cost'        => 'nullable|numeric|min:0',
@@ -487,13 +503,20 @@ class BookingController extends Controller
 
         $validated = $request->validate([
             'payment_date'       => 'required|date',
-            'amount'             => 'required|numeric|min:0',
+            'amount'             => 'required|numeric|min:1',
             'payment_method'     => 'required|in:cash,bank_transfer,upi,card,cheque,other',
             'payment_account_id' => $isCash ? 'nullable' : 'required|exists:payment_accounts,id',
             'cash_receiver_name' => $isCash ? 'required|string|max:150' : 'nullable|string|max:150',
             'reference_number'   => 'nullable|string',
             'notes'              => 'nullable|string',
         ]);
+
+        $due = max(0, (float) $booking->total_amount - (float) BookingPayment::where('booking_id', $booking->id)->sum('amount'));
+        if ((float) $validated['amount'] > $due) {
+            return back()->withInput()->withErrors(['amount' => $due > 0
+                ? 'Amount ₹' . number_format($validated['amount']) . ' is more than the balance due of ₹' . number_format($due) . '.'
+                : 'This booking is already fully paid.']);
+        }
 
         BookingPayment::create([
             'booking_id'         => $booking->id,
@@ -502,9 +525,9 @@ class BookingController extends Controller
             'amount'             => $validated['amount'],
             'payment_method'     => $validated['payment_method'],
             'cash_receiver_name' => $validated['cash_receiver_name'] ?? null,
-            'reference_number'   => $validated['reference_number'],
+            'reference_number'   => $validated['reference_number'] ?? null,
             'received_by'        => auth('admin')->id(),
-            'notes'              => $validated['notes'],
+            'notes'              => $validated['notes'] ?? null,
         ]);
 
         return back()->with('success', 'Payment added successfully.');
@@ -534,7 +557,7 @@ class BookingController extends Controller
 
         $validated = $request->validate([
             'payment_date'       => 'required|date',
-            'amount'             => 'required|numeric|min:0',
+            'amount'             => 'required|numeric|min:1',
             'payment_method'     => 'required|in:cash,bank_transfer,upi,card,cheque,other',
             'payment_account_id' => $isCash ? 'nullable' : 'required|exists:payment_accounts,id',
             'cash_receiver_name' => $isCash ? 'required|string|max:150' : 'nullable|string|max:150',
@@ -542,14 +565,19 @@ class BookingController extends Controller
             'notes'              => 'nullable|string',
         ]);
 
+        $maxAllowed = max(0, (float) $booking->total_amount - (float) BookingPayment::where('booking_id', $booking->id)->where('id', '!=', $payment->id)->sum('amount'));
+        if ((float) $validated['amount'] > $maxAllowed) {
+            return back()->withInput()->withErrors(['amount' => 'Amount can be at most ₹' . number_format($maxAllowed) . ' (booking total minus other payments).']);
+        }
+
         $payment->update([
             'payment_date'       => $validated['payment_date'],
             'amount'             => $validated['amount'],
             'payment_method'     => $validated['payment_method'],
             'payment_account_id' => $isCash ? null : $validated['payment_account_id'],
             'cash_receiver_name' => $validated['cash_receiver_name'] ?? null,
-            'reference_number'   => $validated['reference_number'],
-            'notes'              => $validated['notes'],
+            'reference_number'   => $validated['reference_number'] ?? null,
+            'notes'              => $validated['notes'] ?? null,
         ]);
 
         return back()->with('success', 'Payment updated successfully.');
@@ -613,6 +641,61 @@ class BookingController extends Controller
         $booking->update($updateData);
 
         return back()->with('success', 'Booking status updated to ' . ucfirst(str_replace('_', ' ', $validated['status'])));
+    }
+
+    /**
+     * Bulk cancel from the All Bookings list. (No bulk confirm: bookings are created
+     * confirmed and the status column has no earlier state.)
+     * Cancels anything not already completed or cancelled; needs a reason. Refund
+     * amounts are per-booking decisions, so they're left at 0 and the message lists
+     * which cancelled bookings had payments.
+     */
+    public function bulkStatus(Request $request)
+    {
+        $validated = $request->validate([
+            'bulk_action'   => 'required|in:cancel',
+            'ids'           => 'required|array|min:1|max:200',
+            'ids.*'         => 'integer',
+            'cancel_reason' => 'required_if:bulk_action,cancel|nullable|string|max:1000',
+        ], [
+            'ids.required'              => 'Select at least one booking.',
+            'cancel_reason.required_if' => 'Enter a reason for cancelling.',
+        ]);
+
+        $isAdmin  = auth('admin')->user()->hasAnyRole(['Super Admin', 'Admin', 'Manager']);
+        $bookings = Booking::whereIn('id', $validated['ids'])
+            ->when(!$isAdmin, fn($q) => $q->where('created_by', auth('admin')->id()))
+            ->get();
+
+        $done = []; $skipped = []; $withPayments = [];
+        DB::transaction(function () use ($bookings, $validated, &$done, &$skipped, &$withPayments) {
+            foreach ($bookings as $b) {
+                if (in_array($b->booking_status, ['completed', 'cancelled'], true)) { $skipped[] = $b->booking_number; continue; }
+                $b->update([
+                    'booking_status' => 'cancelled',
+                    'cancel_reason'  => $validated['cancel_reason'],
+                    'cancelled_at'   => now(),
+                ]);
+                if ((float) $b->paid_amount > 0) { $withPayments[] = $b->booking_number; }
+                $done[] = $b->booking_number;
+            }
+        });
+
+        $notAllowed = count($validated['ids']) - $bookings->count();
+        $msg  = count($done) . ' ' . \Illuminate\Support\Str::plural('booking', count($done)) . ' cancelled.';
+        if ($skipped) {
+            $msg .= ' Skipped ' . count($skipped) . ' already completed or cancelled.';
+        }
+        if ($notAllowed > 0) {
+            $msg .= " $notAllowed not found or not yours.";
+        }
+
+        if ($withPayments) {
+            // Shown as a longer-lasting warning so the refund reminder is not missed.
+            $msg .= ' These had payments; record their refunds: ' . implode(', ', array_slice($withPayments, 0, 6)) . (count($withPayments) > 6 ? ' and ' . (count($withPayments) - 6) . ' more' : '') . '.';
+            return back()->with('warning', $msg);
+        }
+        return back()->with(count($done) ? 'success' : 'warning', $msg);
     }
 
     public function assignService(Request $request, $id)

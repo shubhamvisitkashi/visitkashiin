@@ -80,10 +80,12 @@ class AgentController extends Controller
     }
 
     public function show(Request $request,Agent $agent){
+        abort_unless(request()->isMethod('post'), 405); // status toggle: POST + CSRF only
+        $request->validate(['status' => 'required|in:0,1']);
         $agent->is_active = $request->status;
         $agent->save();
 
-        return back()->with('success','Agent Status Successfully!');
+        return back()->with('success', $agent->name . ' is now ' . ($request->status ? 'active' : 'inactive') . '.');
     }
 
     public function edit(Agent $agent){
@@ -115,7 +117,7 @@ class AgentController extends Controller
     public function destroy(Agent $agent){
         $agent->delete();
 
-        return back()->with('error','Agent Deleted Successfully!');
+        return back()->with('success', 'Agent deleted.');
     }
 
     public function getCity(Request $request){

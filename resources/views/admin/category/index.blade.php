@@ -109,12 +109,6 @@
 
 <div class="cat-page">
 
-@if(session('success'))
-<div class="cat-alert">
-    <i data-feather="check-circle" style="width:18px;height:18px;flex-shrink:0;stroke:#10B981;"></i>
-    {{ session('success') }}
-</div>
-@endif
 
 {{-- Header --}}
 <div class="cat-header">
@@ -208,7 +202,7 @@
                                         <i data-feather="edit-2"></i>
                                     </a>
                                     @can('category-delete')
-                                    <form action="{{ route('category.destroy', $data->id) }}" method="POST" style="display:contents;" onsubmit="return confirm('Delete {{ addslashes($data->name) }}?')">
+                                    <form action="{{ route('category.destroy', $data->id) }}" method="POST" style="display:contents;" data-confirm="Delete {{ $data->name }}?">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="cat-act cat-act-del" title="Delete" aria-label="Delete {{ $data->name }}">
                                             <i data-feather="trash-2"></i>
@@ -320,23 +314,9 @@ function showToast(icon, title) {
         .fire({icon:icon,title:title});
 }
 
-/* Toggle switches: revert the checkbox and show an error toast if the
-   AJAX update fails, so the UI never silently disagrees with the DB. */
-function bindToggle(selector, urlBase) {
-    $(selector).change(function(){
-        var $box = $(this);
-        var wasChecked = !$box.prop('checked'); // state before this change
-        $.get(urlBase + "/" + $box.val())
-            .done(function(d){ showToast(d.res, d.message); })
-            .fail(function(){
-                $box.prop('checked', wasChecked);
-                showToast('error', 'Could not save the change — please try again.');
-            });
-    });
-}
-bindToggle(".status_update", "{{ route('category.show','') }}");
-bindToggle(".on_home", "{{ route('admin.update.on.home.status','') }}");
-bindToggle(".show_price", "{{ route('admin.update.show.price.status','') }}");
+$(".status_update").change(function(){ vkToggle(this, "{{ route('category.toggle','') }}/" + this.value, { offConfirm: 'Hide this category from the website?' }); });
+$(".on_home").change(function(){ vkToggle(this, "{{ route('admin.update.on.home.status','') }}/" + this.value); });
+$(".show_price").change(function(){ vkToggle(this, "{{ route('admin.update.show.price.status','') }}/" + this.value); });
 
 /* Live character counters for the SEO fields */
 function bindCounter(fieldId, counterId, recommended) {

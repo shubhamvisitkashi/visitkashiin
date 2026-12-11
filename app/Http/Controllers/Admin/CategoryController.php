@@ -86,6 +86,7 @@ class CategoryController extends Controller
      */
     public function show($id)
     {
+        abort_unless(request()->isMethod('post'), 405); // status toggle: POST + CSRF only
         $data = Category::find($id);
         if($data->is_active == "active"){
             $data->is_active = "inactivate";
@@ -158,7 +159,7 @@ class CategoryController extends Controller
     {
         Category::destroy($id);
         cache()->forget('home_categories');
-        return redirect()->route('category.index')->with('error', 'Category deleted successfully !!');
+        return redirect()->route('category.index')->with('success', 'Category deleted.');
     }
 
     public function getSubCategory($categoryId)

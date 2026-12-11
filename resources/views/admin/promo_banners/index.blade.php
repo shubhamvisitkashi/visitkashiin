@@ -57,9 +57,6 @@
 
 <div class="pb-page">
 
-@if(session('success'))
-<div class="pb-alert pb-alert-ok"><i data-feather="check-circle" style="width:18px;height:18px;flex-shrink:0;stroke:#10B981;"></i> {{ session('success') }}</div>
-@endif
 
 <div class="pb-header">
     <div class="pb-header-left">
@@ -115,7 +112,7 @@
                             <i data-feather="edit-2"></i>
                         </button>
                         <form action="{{ route('promo-banners.destroy', $b->id) }}" method="POST"
-                              onsubmit="return confirm('Delete this banner?')">
+                              data-confirm="Delete this banner?">
                             @csrf @method('DELETE')
                             <button type="submit" class="pb-del"><i data-feather="trash-2"></i></button>
                         </form>

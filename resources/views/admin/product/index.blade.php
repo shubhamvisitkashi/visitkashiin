@@ -55,9 +55,6 @@
 
 <div class="pr-page">
 
-@if(session('success'))
-<div class="pr-alert"><i data-feather="check-circle" style="width:18px;height:18px;flex-shrink:0;stroke:#10B981;"></i> {{ session('success') }}</div>
-@endif
 
 {{-- Header --}}
 <div class="pr-header">
@@ -152,7 +149,7 @@
                             </a>
                             @endcan
                             @can('package-delete')
-                            <form action="{{ route('product.destroy', $data->id) }}" method="POST" style="display:contents;" onsubmit="return confirm('Delete {{ addslashes($data->name) }}?')">
+                            <form action="{{ route('product.destroy', $data->id) }}" method="POST" style="display:contents;" data-confirm="Delete {{ $data->name }}?">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="pr-act pr-act-del" title="Delete"><i data-feather="trash-2"></i></button>
                             </form>
@@ -186,8 +183,8 @@
 
 <script>
 function toast(d){ Swal.mixin({toast:true,position:'top-end',showConfirmButton:false,timer:3000,timerProgressBar:true}).fire({icon:d.res,title:d.message}); }
-$(".status_update").change(function(){ $.get("{{ route('product.statusUpdate','') }}/"+$(this).val(),toast); });
-$(".on_home").change(function(){ $.get("{{ route('admin.product.on.home.status.update','') }}/"+$(this).val(),toast); });
+$(".status_update").change(function(){ vkToggle(this, "{{ route('product.statusUpdate','') }}/" + this.value, { offConfirm: 'Hide this product from the website?' }); });
+$(".on_home").change(function(){ vkToggle(this, "{{ route('admin.product.on.home.status.update','') }}/" + this.value); });
 document.addEventListener('DOMContentLoaded',function(){feather.replace();});
 </script>
 @endsection

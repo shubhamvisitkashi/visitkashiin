@@ -184,11 +184,6 @@
 
 <div class="sv-page">
 
-@if(session('success'))
-<div class="alert alert-success alert-dismissible fade show mb-3" style="border-radius:12px;background:#D1FAE5;color:#065F46;border:none;font-size:.82rem;font-weight:600;">
-  ✓ {{ session('success') }}<button class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-@endif
 
 {{-- Header --}}
 <div class="sv-header">

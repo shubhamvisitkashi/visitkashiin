@@ -167,18 +167,6 @@ body{background:var(--cb-bg);}
 <div class="cb-wrap">
 
   {{-- Flash Messages --}}
-  @if(session('success'))
-  <div class="alert alert-success alert-dismissible fade show mb-3" style="border-radius:10px;">
-    <i data-feather="check-circle" style="width:16px;height:16px;margin-right:6px;"></i>
-    {{ session('success') }}
-    <button class="btn-close" data-bs-dismiss="alert"></button>
-  </div>
-  @endif
-  @if(session('error'))
-  <div class="alert alert-danger alert-dismissible fade show mb-3" style="border-radius:10px;">
-    {{ session('error') }}<button class="btn-close" data-bs-dismiss="alert"></button>
-  </div>
-  @endif
 
   {{-- Page Header --}}
   <div class="cs-header">
@@ -374,7 +362,7 @@ body{background:var(--cb-bg);}
                 <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
               </a>
               <form action="{{ route('cab-bookings.destroy', $b->id) }}" method="POST"
-                    onsubmit="return confirm('Delete booking {{ $b->booking_number }}?')" style="display:inline;">
+                    data-confirm="Delete booking {{ $b->booking_number }}?" style="display:inline;">
                 @csrf @method('DELETE')
                 <button type="submit" class="cb-act danger" title="Delete">
                   <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>

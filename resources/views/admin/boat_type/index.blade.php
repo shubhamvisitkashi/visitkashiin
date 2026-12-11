@@ -97,18 +97,6 @@
 <div class="bt-page">
 
 {{-- Flash messages --}}
-@if(session('success'))
-<div class="bt-alert bt-alert-ok">
-    <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#10B981;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>
-    {{ session('success') }}
-</div>
-@endif
-@if(session('error'))
-<div class="bt-alert bt-alert-err">
-    <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#EF4444;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-    {{ session('error') }}
-</div>
-@endif
 
 {{-- Header --}}
 <div class="bt-header">
@@ -351,23 +339,7 @@
 <script>
 // Status toggle
 document.querySelectorAll('.status_update').forEach(function(el){
-    el.addEventListener('change', function(){
-        var slug = this.value;
-        var cb = this;
-        cb.disabled = true;
-        fetch('{{ route('boat-type.show', '') }}/' + slug)
-            .then(r => r.json())
-            .then(function(data){
-                cb.disabled = false;
-                Swal.mixin({toast:true,position:'top-end',showConfirmButton:false,timer:3000,timerProgressBar:true})
-                    .fire({icon: data.res, title: data.message});
-            })
-            .catch(function(){
-                cb.disabled = false;
-                cb.checked = !cb.checked;
-                Swal.fire({icon:'error',title:'Error',text:'Failed to update status.',timer:2500,showConfirmButton:false});
-            });
-    });
+    el.addEventListener('change', function(){ vkToggle(this, '{{ route('boat-type.toggle', '') }}/' + this.value, { offConfirm: 'Hide this boat type from the website?' }); });
 });
 
 // Delete confirm

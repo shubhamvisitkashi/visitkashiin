@@ -252,9 +252,6 @@
   </div>
 </div>
 @endif
-@if(session('error'))
-<div class="tb-alert tb-alert-err">{{ session('error') }}</div>
-@endif
 
 {{-- Header --}}
 <div class="tb-header">

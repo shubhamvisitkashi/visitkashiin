@@ -81,18 +81,6 @@
 
 <div class="bo-page">
 
-@if(session('success'))
-<div class="bo-alert bo-alert-ok">
-    <i data-feather="check-circle" style="width:18px;height:18px;flex-shrink:0;stroke:#10B981;"></i>
-    {{ session('success') }}
-</div>
-@endif
-@if(session('error'))
-<div class="bo-alert bo-alert-err">
-    <i data-feather="alert-circle" style="width:18px;height:18px;flex-shrink:0;stroke:#EF4444;"></i>
-    {{ session('error') }}
-</div>
-@endif
 
 {{-- Header --}}
 <div class="bo-header">
@@ -246,19 +234,7 @@ $festivalBoats= $boats->where('event_type','Festival')->count();
 
 <script>
 // Status toggle
-$('.status_update').change(function(){
-    var id = $(this), val = $(this).val();
-    id.prop('disabled', true);
-    $.get('{{ route('boat.show','') }}/' + val, function(data){
-        id.prop('disabled', false);
-        Swal.mixin({toast:true,position:'top-end',showConfirmButton:false,timer:3000,timerProgressBar:true})
-            .fire({icon:data.res, title:data.message});
-    }).fail(function(){
-        id.prop('disabled', false);
-        id.prop('checked', !id.prop('checked'));
-        Swal.fire({icon:'error',title:'Error',text:'Failed to update status.',timer:2500,showConfirmButton:false});
-    });
-});
+$('.status_update').change(function(){ vkToggle(this, '{{ route('boat.toggle','') }}/' + this.value, { offConfirm: 'Hide this boat from the website?' }); });
 
 function delBoat(id, name){
     Swal.fire({

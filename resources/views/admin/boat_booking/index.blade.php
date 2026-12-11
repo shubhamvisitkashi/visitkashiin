@@ -289,16 +289,6 @@ table.bb-tbl { width:100%; border-collapse:collapse; }
 <div class="bb-page">
 
 {{-- Flash --}}
-@if(session('success'))
-<div class="alert alert-success alert-dismissible fade show mb-3" style="border-radius:12px;border:none;background:#D1FAE5;color:#065F46;font-size:.82rem;font-weight:600;">
-  ✓ {{ session('success') }}<button class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-@endif
-@if(session('error'))
-<div class="alert alert-danger alert-dismissible fade show mb-3" style="border-radius:12px;border:none;background:#FEE2E2;color:#991B1B;font-size:.82rem;font-weight:600;">
-  ✗ {{ session('error') }}<button class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-@endif
 
 {{-- ── HERO ──────────────────────────────────────────── --}}
 <div class="bb-hero">
@@ -552,7 +542,7 @@ table.bb-tbl { width:100%; border-collapse:collapse; }
                 <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
               </a>
               <form action="{{ route('boat-booking.destroy', $bk->booking_id) }}" method="POST"
-                    onsubmit="return confirm('Delete this booking?')" style="margin:0;">
+                    data-confirm="Delete this booking?" style="margin:0;">
                 @csrf @method('DELETE')
                 <button type="submit" class="bb-act bb-act-del" title="Delete">
                   <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>

@@ -113,7 +113,7 @@ class VendorController extends Controller
     public function destroy(Vendor $vendor){
         $vendor->delete();
 
-        return back()->with('error','Vendor Deleted Successfully!');
+        return back()->with('success', 'Vendor deleted.');
     }
 
     public function getCity(Request $request){

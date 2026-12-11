@@ -42,6 +42,7 @@ class BoatTypeController extends Controller
     }
 
     public function show($slug) {
+        abort_unless(request()->isMethod('post'), 405); // status toggle: POST + CSRF only
         $boatType   = BoatType::where('slug', $slug)->firstOrFail();
         if($boatType->is_active == "1"){
             $boatType->is_active = "0";
@@ -93,7 +94,7 @@ class BoatTypeController extends Controller
         $boatType   = BoatType::where('slug', $slug)->firstOrFail();
         $boatType->delete();
 
-        return redirect()->route('boat-type.index')->with('error','Boat Type Deleted Successfully!');
+        return redirect()->route('boat-type.index')->with('success', 'Boat type deleted.');
     }
 
 }
