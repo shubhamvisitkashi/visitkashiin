@@ -14,9 +14,13 @@ use Illuminate\Support\Facades\DB;
  */
 class PaymentTransactionQuery
 {
-    public const SOURCES = ['tour' => 'Tour/Stay', 'cab' => 'Cab', 'boat' => 'Boat', 'vendor' => 'Vendor'];
+    public const SOURCES = [
+        'stay' => 'Stay / Hotel', 'tour' => 'Tour', 'cab' => 'Cab', 'boat' => 'Boat',
+        'other' => 'Other booking', 'vendor' => 'Vendor',
+    ];
 
-    public const PREFIXES = ['tour' => 'TR', 'cab' => 'CB', 'boat' => 'BT', 'vendor' => 'VN'];
+    // Stay, tour and other all come from booking_payments, so they share "TR"
+    public const PREFIXES = ['stay' => 'TR', 'tour' => 'TR', 'other' => 'TR', 'cab' => 'CB', 'boat' => 'BT', 'vendor' => 'VN'];
 
     public const METHODS = [
         'cash' => 'Cash', 'upi' => 'UPI', 'bank_transfer' => 'Bank transfer', 'card' => 'Card',
@@ -128,8 +132,8 @@ class PaymentTransactionQuery
     {
         // "TR-12" style transaction ID looks up that single row
         if (preg_match('/^(TR|CB|BT|VN)-(\d+)$/i', $term, $m)) {
-            $source = array_search(strtoupper($m[1]), self::PREFIXES, true);
-            $q->where('t.source', $source)->where('t.source_id', (int) $m[2]);
+            $sources = array_keys(self::PREFIXES, strtoupper($m[1]), true);
+            $q->whereIn('t.source', $sources)->where('t.source_id', (int) $m[2]);
             return;
         }
 
@@ -146,13 +150,29 @@ class PaymentTransactionQuery
         return '%' . addcslashes($term, '\\%_') . '%';
     }
 
+    /**
+     * booking_payments covers stays and tours. They are told apart by the service
+     * type of the booking's first item, the same item the booking page checks.
+     * Bookings with no service type are listed as "other" rather than guessed.
+     */
     private function tour(): Builder
     {
+        $type = "LOWER(COALESCE(tt.name, it.name, ''))";
+
         return DB::table('booking_payments as p')
             ->leftJoin('bookings as b', 'b.id', '=', 'p.booking_id')
             ->leftJoin('leads as l', 'l.id', '=', 'b.lead_id')
+            ->leftJoin('quotation_items as i', 'i.id', '=',
+                DB::raw('(SELECT MIN(id) FROM quotation_items WHERE quotation_id = b.quotation_id)'))
+            ->leftJoin('service_templates as st', 'st.id', '=', 'i.service_template_id')
+            ->leftJoin('service_types as tt', 'tt.id', '=', 'st.service_type_id')
+            ->leftJoin('service_types as it', 'it.id', '=', 'i.service_type_id')
             ->selectRaw("
-                'tour' AS source, p.id AS source_id, 'in' AS direction,
+                CASE
+                    WHEN {$type} LIKE '%tour%' OR {$type} LIKE '%package%' THEN 'tour'
+                    WHEN {$type} LIKE '%stay%' OR {$type} LIKE '%hotel%' THEN 'stay'
+                    ELSE 'other'
+                END AS source, p.id AS source_id, 'in' AS direction,
                 p.payment_date AS paid_on, p.payment_time AS paid_time, p.amount AS amount,
                 p.payment_method AS method, p.payment_account_id AS account_id,
                 p.reference_number AS reference_no, b.id AS booking_key, b.booking_number AS booking_no,

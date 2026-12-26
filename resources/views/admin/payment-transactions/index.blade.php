@@ -61,10 +61,10 @@
         : ($f['from'] === $f['to'] ? $day($f['from'])
         : ($f['from'] ? $day($f['from']) : 'Start') . ' – ' . ($f['to'] ? $day($f['to']) : 'Today'));
 
-    $icons = ['tour' => 'map', 'cab' => 'truck', 'boat' => 'anchor', 'vendor' => 'briefcase'];
+    $icons = ['stay' => 'home', 'other' => 'file-text', 'tour' => 'map', 'cab' => 'truck', 'boat' => 'anchor', 'vendor' => 'briefcase'];
 
     $bookingUrl = fn ($r) => $r->booking_key && !$r->booking_deleted_at
-        ? route(['tour' => 'bookings.show', 'cab' => 'cab-bookings.show', 'boat' => 'boat-booking.show'][$r->source], $r->booking_key)
+        ? route(['stay' => 'bookings.show', 'other' => 'bookings.show', 'tour' => 'bookings.show', 'cab' => 'cab-bookings.show', 'boat' => 'boat-booking.show'][$r->source], $r->booking_key)
         : null;
 
     // Summary tiles: [label, value, hint, tone, link]
@@ -138,7 +138,7 @@
     .pt-table tbody tr:hover td { background:var(--pt-soft); }
     .pt-icon { width:34px; height:34px; border-radius:10px; flex:0 0 34px; display:inline-flex; align-items:center; justify-content:center; }
     .pt-icon svg { width:16px; height:16px; }
-    .pt-icon.tour { background:#ede9fe; color:#6d28d9; } .pt-icon.cab { background:#fef3c7; color:#92400e; }
+    .pt-icon.tour { background:#ede9fe; color:#6d28d9; } .pt-icon.stay { background:#d1fae5; color:#047857; } .pt-icon.other { background:#e5e7eb; color:#374151; } .pt-icon.cab { background:#fef3c7; color:#92400e; }
     .pt-icon.boat { background:#dbeafe; color:#1d4ed8; } .pt-icon.vendor { background:#fee2e2; color:#b91c1c; }
     .pt-method { display:inline-block; padding:.1rem .55rem; border-radius:6px; font-size:.75rem; font-weight:600; background:var(--pt-soft); border:1px solid var(--pt-line); }
     .pt-amount { font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
