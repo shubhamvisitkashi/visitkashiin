@@ -33,7 +33,8 @@ class PaymentTransactionController extends Controller
 
         [$filters, $problems] = $this->filters($request, $seeDeleted);
 
-        $query  = $transactions->filtered($filters, $seesAll ? null : (int) $user->id);
+        $ownerId = $seesAll ? null : (int) $user->id;
+        $query   = $transactions->filtered($filters, $ownerId);
         $totals = $transactions->totals($query);
         $rows   = $transactions->paginate($query, $filters)
             ->appends($request->except('page'));
@@ -46,6 +47,7 @@ class PaymentTransactionController extends Controller
             'problems'   => $problems,
             'seesAll'    => $seesAll,
             'seeDeleted' => $seeDeleted,
+            'properties' => $transactions->properties($ownerId),
             'accounts'   => PaymentAccount::orderBy('account_name')->get(['id', 'account_name', 'is_active']),
             'staff'      => $seesAll ? Admin::orderBy('name')->get(['id', 'name']) : collect(),
         ]);
@@ -64,6 +66,7 @@ class PaymentTransactionController extends Controller
             'from'           => ['date_format:Y-m-d'],
             'to'             => ['date_format:Y-m-d'],
             'q'              => ['string', 'max:100'],
+            'property'       => ['string', 'max:255'],
             'direction'      => [Rule::in(['in', 'out'])],
             'source'         => ['array'],
             'source.*'       => [Rule::in(array_keys(PaymentTransactionQuery::SOURCES))],
@@ -100,7 +103,7 @@ class PaymentTransactionController extends Controller
         }
 
         return [array_merge([
-            'q' => '', 'direction' => '', 'source' => [], 'method' => [], 'account_id' => [],
+            'q' => '', 'property' => '', 'direction' => '', 'source' => [], 'method' => [], 'account_id' => [],
             'received_by' => '', 'cash_receiver' => '', 'min' => '', 'max' => '',
             'booking_status' => '', 'has_reference' => '', 'record' => 'active',
             'sort' => 'date', 'dir' => 'desc', 'per_page' => 25,

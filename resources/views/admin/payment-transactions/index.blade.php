@@ -40,6 +40,8 @@
     // Removable chips for everything applied on top of the date range
     $chips = [];
     if ($f['q'] !== '') $chips[] = ['Search: ' . $f['q'], $link([], ['q'])];
+    $noProperty = Q::NO_PROPERTY;
+    if ($f['property'] !== '') $chips[] = [$f['property'] === $noProperty ? 'Property not recorded' : $f['property'], $link([], ['property'])];
     if ($f['direction'] !== '') $chips[] = [$directions[$f['direction']], $link([], ['direction'])];
     foreach ($multi as $name => [$title, $options]) {
         foreach ($f[$name] as $value) {
@@ -55,7 +57,7 @@
     if ($f['has_reference'] !== '') $chips[] = [$f['has_reference'] === 'yes' ? 'With reference' : 'Missing reference', $link([], ['has_reference'])];
     if ($f['record'] !== 'active') $chips[] = [$f['record'] === 'deleted' ? 'Deleted only' : 'Including deleted', $link([], ['record'])];
 
-    $filterCount = count($chips) - ($f['q'] !== '' ? 1 : 0);
+    $filterCount = count($chips) - ($f['q'] !== '' ? 1 : 0) - ($f['property'] !== '' ? 1 : 0);
 
     $rangeText = !$f['from'] && !$f['to'] ? 'All time'
         : ($f['from'] === $f['to'] ? $day($f['from'])
@@ -104,6 +106,9 @@
     .pt-btn svg { width:16px; height:16px; }
     .pt-count { background:var(--pt-accent); color:#fff; border-radius:999px; min-width:20px; padding:0 .35rem; font-size:.72rem; line-height:20px; }
 
+    .pt-property { position:relative; margin-top:.5rem; }
+    .pt-property svg { position:absolute; left:.8rem; top:50%; transform:translateY(-50%); width:17px; height:17px; color:var(--pt-muted); pointer-events:none; }
+    .pt-property select { padding-left:2.4rem; height:42px; border-radius:10px; }
     .pt-panel { display:none; border-top:1px solid var(--pt-line); margin-top:.9rem; padding-top:.9rem; }
     .pt-panel.open { display:block; }
     .pt-panel-head, .pt-panel-foot { display:none; }
@@ -244,6 +249,17 @@
                     @if ($filterCount) <span class="pt-count">{{ $filterCount }}</span> @endif
                 </button>
                 <button type="submit" class="btn btn-primary pt-btn pt-apply">Search</button>
+            </div>
+
+            <div class="pt-property">
+                <i data-feather="home"></i>
+                <select name="property" id="pt-property" class="form-select" aria-label="Stay property">
+                    <option value="">All properties</option>
+                    @foreach ($properties as $name)
+                        <option value="{{ $name }}" @selected($f['property'] === $name)>{{ $name }}</option>
+                    @endforeach
+                    <option value="{{ $noProperty }}" @selected($f['property'] === $noProperty)>Stays with no property recorded</option>
+                </select>
             </div>
 
             <div class="pt-panel" id="pt-panel">
@@ -428,7 +444,7 @@
                                                     <span>{{ $r->booking_no ?? '—' }}</span>
                                                 @endif
                                                 <div class="small pt-muted">
-                                                    {{ Q::SOURCES[$r->source] }}
+                                                    {{ $r->property ?? Q::SOURCES[$r->source] }}
                                                     @if ($r->booking_deleted_at) <span class="pt-tag gone">Booking deleted</span>
                                                     @elseif ($r->booking_status === 'cancelled') <span class="pt-tag warn">Cancelled</span> @endif
                                                 </div>
@@ -484,6 +500,7 @@
                                     {{ $r->account_name ?? ($r->cash_receiver ? 'Taken by ' . $r->cash_receiver : 'No account') }}
                                     · {{ Q::PREFIXES[$r->source] }}-{{ $r->source_id }}
                                 </div>
+                                @if ($r->property) <div class="pt-sub fw-semibold">{{ $r->property }}</div> @endif
                                 @if ($r->reference_no) <div class="pt-sub">Ref: {{ $r->reference_no }}</div> @endif
                                 @if ($r->deleted_at) <span class="pt-tag bad">Deleted</span> @endif
                                 @if ($r->booking_deleted_at) <span class="pt-tag gone">Booking deleted</span>
@@ -561,6 +578,8 @@
     window.addEventListener('pageshow', function () {
         Array.prototype.forEach.call(form.elements, function (el) { el.disabled = false; });
     });
+
+    document.getElementById('pt-property').addEventListener('change', function () { form.requestSubmit(); });
 
     var per = document.getElementById('pt-per');
     if (per) per.addEventListener('change', function () { window.location = this.value; });

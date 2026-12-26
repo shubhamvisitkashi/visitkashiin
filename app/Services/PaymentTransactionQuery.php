@@ -27,6 +27,8 @@ class PaymentTransactionQuery
         'cheque' => 'Cheque', 'online' => 'Online', 'other' => 'Other', 'unknown' => 'Unknown',
     ];
 
+    public const NO_PROPERTY = '-none-';
+
     public const SORTS = ['date' => 'paid_on', 'amount' => 'amount', 'customer' => 'party_name'];
 
     /**
@@ -57,6 +59,13 @@ class PaymentTransactionQuery
 
         if ($f['from']) $q->where('t.paid_on', '>=', $f['from']);
         if ($f['to'])   $q->where('t.paid_on', '<=', $f['to']);
+
+        // Only stays have a property, so choosing one also narrows to stays
+        if ($f['property'] === self::NO_PROPERTY) {
+            $q->where('t.source', 'stay')->whereNull('t.property');
+        } elseif ($f['property'] !== '') {
+            $q->where('t.property', $f['property']);
+        }
 
         if ($f['direction'] !== '') $q->where('t.direction', $f['direction']);
         if ($f['source'])           $q->whereIn('t.source', $f['source']);
@@ -104,6 +113,20 @@ class PaymentTransactionQuery
         }
     }
 
+    /** Property names that have stay payments, limited to the owner's bookings when set. */
+    public function properties(?int $ownerId)
+    {
+        $this->avoidMariaDbCrash();
+
+        return DB::query()->fromSub($this->tour(), 't')
+            ->when($ownerId !== null, fn ($q) => $q->where('t.owner_id', $ownerId))
+            ->whereNull('t.deleted_at')
+            ->whereNotNull('t.property')
+            ->distinct()
+            ->orderBy('t.property')
+            ->pluck('t.property');
+    }
+
     public function totals(Builder $filtered): object
     {
         return (clone $filtered)->selectRaw("
@@ -139,7 +162,7 @@ class PaymentTransactionQuery
 
         $like = $this->like($term);
         $q->where(function ($w) use ($like) {
-            foreach (['party_name', 'party_phone', 'booking_no', 'reference_no', 'notes'] as $col) {
+            foreach (['party_name', 'party_phone', 'booking_no', 'reference_no', 'notes', 'property'] as $col) {
                 $w->orWhere('t.' . $col, 'like', $like);
             }
         });
@@ -153,15 +176,22 @@ class PaymentTransactionQuery
     /**
      * booking_payments covers stays and tours. They are told apart by the service
      * type of the booking's first item, the same item the booking page checks.
-     * Bookings with no service type are listed as "other" rather than guessed.
+     * A booking with no service type is a stay if the Direct Booking form made it
+     * (only the Stay/Hotel form posts there), otherwise "other".
+     *
+     * The property is the chosen template's name, or the name typed by hand.
      */
     private function tour(): Builder
     {
         $type = "LOWER(COALESCE(tt.name, it.name, ''))";
+        $isTour = "({$type} LIKE '%tour%' OR {$type} LIKE '%package%')";
+        $isStay = "({$type} LIKE '%stay%' OR {$type} LIKE '%hotel%'
+            OR ({$type} = '' AND qt.notes = 'Auto-created via Direct Booking'))";
 
         return DB::table('booking_payments as p')
             ->leftJoin('bookings as b', 'b.id', '=', 'p.booking_id')
             ->leftJoin('leads as l', 'l.id', '=', 'b.lead_id')
+            ->leftJoin('quotations as qt', 'qt.id', '=', 'b.quotation_id')
             ->leftJoin('quotation_items as i', 'i.id', '=',
                 DB::raw('(SELECT MIN(id) FROM quotation_items WHERE quotation_id = b.quotation_id)'))
             ->leftJoin('service_templates as st', 'st.id', '=', 'i.service_template_id')
@@ -169,8 +199,8 @@ class PaymentTransactionQuery
             ->leftJoin('service_types as it', 'it.id', '=', 'i.service_type_id')
             ->selectRaw("
                 CASE
-                    WHEN {$type} LIKE '%tour%' OR {$type} LIKE '%package%' THEN 'tour'
-                    WHEN {$type} LIKE '%stay%' OR {$type} LIKE '%hotel%' THEN 'stay'
+                    WHEN {$isTour} THEN 'tour'
+                    WHEN {$isStay} THEN 'stay'
                     ELSE 'other'
                 END AS source, p.id AS source_id, 'in' AS direction,
                 p.payment_date AS paid_on, p.payment_time AS paid_time, p.amount AS amount,
@@ -178,7 +208,9 @@ class PaymentTransactionQuery
                 p.reference_number AS reference_no, b.id AS booking_key, b.booking_number AS booking_no,
                 l.guest_name AS party_name, l.contact AS party_phone, b.booking_status AS booking_status,
                 p.received_by AS received_by, p.cash_receiver_name AS cash_receiver, p.notes AS notes,
-                b.created_by AS owner_id, p.deleted_at AS deleted_at, b.deleted_at AS booking_deleted_at
+                b.created_by AS owner_id, p.deleted_at AS deleted_at, b.deleted_at AS booking_deleted_at,
+                CASE WHEN {$isStay} AND NOT {$isTour}
+                    THEN NULLIF(TRIM(COALESCE(st.name, i.custom_name)), '') END AS property
             ");
     }
 
@@ -193,7 +225,8 @@ class PaymentTransactionQuery
                 NULL, b.id, b.booking_number,
                 b.customer_name, b.customer_phone, b.booking_status,
                 p.received_by, p.cash_receiver_name, p.notes,
-                b.created_by, NULL, b.deleted_at
+                b.created_by, NULL, b.deleted_at,
+                NULL
             ");
     }
 
@@ -215,7 +248,8 @@ class PaymentTransactionQuery
                 {$json('transaction_id')}, b.booking_id, b.booking_id,
                 b.name, b.phone, b.booking_status,
                 NULL, NULL, {$json('notes')},
-                b.created_by, p.deleted_at, b.deleted_at
+                b.created_by, p.deleted_at, b.deleted_at,
+                NULL
             ");
     }
 
@@ -230,7 +264,8 @@ class PaymentTransactionQuery
                 p.reference_number, NULL, NULL,
                 s.name, s.contact_number, NULL,
                 p.recorded_by, NULL, p.notes,
-                NULL, NULL, NULL
+                NULL, NULL, NULL,
+                NULL
             ");
     }
 }
