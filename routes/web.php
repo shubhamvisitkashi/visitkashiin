@@ -331,6 +331,7 @@ Route::group(['prefix' => 'admin'], function () {
             Route::get('sales-analytics', 'SalesAnalyticsController@index')->name('sales-analytics.index');
             Route::get('payment-analytics', 'PaymentAnalyticsController@index')->name('payment-analytics.index');
             Route::get('ledger', 'LedgerController@index')->name('ledger.index');
+            Route::get('payment-transactions', 'PaymentTransactionController@index')->name('payment-transactions.index');
             Route::get('executive-dashboard', 'ExecutiveDashboardController@index')->name('executive-dashboard.index');
 
             // Payment Accounts

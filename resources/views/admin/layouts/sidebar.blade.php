@@ -574,6 +574,15 @@
                 </div>
             </li>
 
+            @can('payment-view')
+            <li class="nav-item @if (Route::currentRouteName() == 'payment-transactions.index') active @endif">
+                <a class="nav-link" href="{{ route('payment-transactions.index') }}">
+                    <div class="icon-wrapper"><i data-feather="credit-card"></i></div>
+                    <span class="link-title">Payment Transactions</span>
+                </a>
+            </li>
+            @endcan
+
             {{-- ══════════════ ANALYTICS & REPORTS (hidden for Staff) ══════════════ --}}
             @unless(auth('admin')->user()?->hasRole('Staff'))
             <li class="nav-item nav-category">Analytics & Reports</li>
